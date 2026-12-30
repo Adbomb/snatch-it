@@ -3,6 +3,7 @@
 Кадры считает scripts/bosses2/sphinx_film.py (место и поворот каждой части, камера, герой). В игру ничего не пишет.
 Запуск: bash tools/blend.sh sphinx2_motion_show.py <кадры.json> <папка> <от:до:шаг | =1,2,3> [ширина] [проб]   — рисует кадры NNNNN.jpg, готовые пропускает
         bash tools/blend.sh sphinx2_motion_show.py <кадры.json> check [шаг]                                    — глубина входа частей друг в друга
+        bash tools/blend.sh sphinx2_motion_show.py <кадры.json> solid                                         — объём частей для sphinx_solid.py (после каждой правки модели)
 SPHINX_DRAFT=1 — черновая модель без карт (шаг draft в sphinx2_export.py). Устройство — по образцу brute2_motion_show.py.
 Зависит от: <BOSS2_TMP>/Boss4Sphinx2.blend и rig.json из sphinx2_export.py, карты assets/textures/art/Boss4Sphinx2.
 """
@@ -23,9 +24,9 @@ NAME, DRAFT = "Boss4Sphinx2", os.environ.get("SPHINX_DRAFT")
 ARGV = sys.argv[sys.argv.index("--") + 1 :]
 AX = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox → Blender
 # что не должно резать тело: крылья, хвост, платок, подвеска, челюсть с бородой, лапы — и во что
-LOOSE = ("WingL", "WingTipL", "WingR", "WingTipR", "Tail2", "Tail3", "Tassel", "NemesL", "NemesR", "Pendant", "Jaw", "Head", "FLowerL", "FLowerR", "FPawL", "FPawR", "BPawL", "BPawR")
+LOOSE = ("WingL", "WingTipL", "WingR", "WingTipR", "Tail2", "Tail3", "Tassel", "NemesL", "NemesR", "Pendant", "Jaw", "Head", "FLowerL", "FLowerR", "FPawL", "FPawR", "BPawL", "BPawR", "BHockL", "BHockR")
 BODY = ("Torso", "Pelvis", "Head", "FUpperL", "FLowerL", "FPawL", "FUpperR", "FLowerR", "FPawR", "BUpperL", "BLowerL", "BHockL", "BPawL", "BUpperR", "BLowerR", "BHockR", "BPawR", "Tail1", "WingL", "WingTipL", "WingR", "WingTipR")
-NEAR = [{"FLower" + t, "FUpper" + t} for t in "LR"] + [{"FPaw" + t, "FLower" + t} for t in "LR"] + [{"BPaw" + t, "BHock" + t} for t in "LR"] + [{"Wing" + t, "WingTip" + t} for t in "LR"] + [{"Jaw", "Head"}, {"Tail1", "Tail2"}, {"Tail1", "Pelvis"}]  # соседи по суставу
+NEAR = [{"BHock" + t, "BLower" + t} for t in "LR"] + [{"FLower" + t, "FUpper" + t} for t in "LR"] + [{"FPaw" + t, "FLower" + t} for t in "LR"] + [{"BPaw" + t, "BHock" + t} for t in "LR"] + [{"Wing" + t, "WingTip" + t} for t in "LR"] + [{"Jaw", "Head"}, {"Tail1", "Tail2"}, {"Tail1", "Pelvis"}]  # соседи по суставу
 
 
 def bsdf(m):
@@ -212,6 +213,30 @@ def front(boss):
     print("FRONT_OK", path, len(rows), len(rows[0]))
 
 
+def solid(boss):
+    """Объём частей: на сетке — насколько точка внутри части (плюс) или снаружи (минус), стады; вершины — чем часть упирается в другие."""
+    out = {}
+    for n, o in boss.parts.items():
+        v = np.array([tuple(q.co) for q in o.data.vertices]) @ np.array(AX)
+        out[n + ":v"] = v.astype(np.float32)
+        if n not in BODY:
+            continue
+        step = 0.15 if n[0] in "BF" else 0.2
+        tree = BVHTree.FromPolygons([tuple(q) for q in v], [tuple(p.vertices) for p in o.data.polygons])
+        lo = v.min(0) - 0.6
+        size = np.ceil((v.max(0) + 0.6 - lo) / step).astype(int) + 1
+        grid = np.empty(size, np.float32)
+        for i in np.ndindex(*size):
+            q = Vector(lo + np.array(i) * step)
+            far = tree.find_nearest(q)[3]
+            inside = all((hit := tree.ray_cast(q, Vector(d)))[0] is not None and hit[1].dot(Vector(d)) > 0 for d in ((1, 0.13, 0.07), (-0.11, 1, 0.05), (0.03, -0.09, -1)))
+            grid[i] = far if inside else -far
+        out[n + ":g"], out[n + ":o"] = np.clip(np.round(grid * 50), -127, 127).astype(np.int8), np.array([*lo, step], np.float32)
+    path = os.path.join(ROOT, "assets", "models", NAME + ".solid.npz")
+    np.savez_compressed(path, **out)
+    print("SOLID_OK", path, os.path.getsize(path), {k: v.shape for k, v in out.items() if k.endswith(":g")})
+
+
 with open(ARGV[0], encoding="utf-8") as _f:
     DATA = json.load(_f)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, NAME + ("_draft" if DRAFT else "") + ".blend"))
@@ -220,5 +245,7 @@ if ARGV[1] == "check":
     check(BOSS, DATA)
 elif ARGV[1] == "front":
     front(BOSS)
+elif ARGV[1] == "solid":
+    solid(BOSS)
 else:
     draw(bpy.context.scene, BOSS, DATA)

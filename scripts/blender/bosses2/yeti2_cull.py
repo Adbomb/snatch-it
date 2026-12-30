@@ -21,7 +21,8 @@ def sphere(n):
     return res
 
 
-def make(kit, step=0.08, kmax=24):
+def make(kit, step=0.08, kmax=24, faint=0.0066, share=0.21):
+    """faint, share — грань, от которой ни с одной стороны не видно больше faint (площадь) и больше share своей площади, тоже убирается."""
     def cull(obj, a):
         kit.drop_inner(obj, a)
         me = obj.data
@@ -56,13 +57,21 @@ def make(kit, step=0.08, kmax=24):
                 hit = own_tree.ray_cast(Vector(pts[i]), way, 40)
                 hidden[i] = hit[0] is not None and hit[1].dot(way) > 1e-6
         start = np.searchsorted(own, np.arange(len(me.polygons) + 1))
-        few, many, dead = sphere(60), sphere(700), []
+        few, many, dead, slim = sphere(60), sphere(700), [], 0
+        look = sphere(260)[48:]
         for p in me.polygons:
             i0, i1 = start[p.index], start[p.index + 1]
             free = [Vector(q) for q in pts[i0:i1][~hidden[i0:i1]]]
             g, nrm = tree[a.face_groups[p.index]], p.normal
             if not any(g.ray_cast(o, d, 40)[0] is None for dirs in (few, many) for d in dirs if nrm.dot(d) > 0.01 for o in free):
                 dead.append(p.index)
+                continue
+            few_pts = free[:: max(1, len(free) // 14)]
+            part = len(free) / (i1 - i0) / len(few_pts)
+            limit = min(faint / max(p.area, 1e-9), share)
+            if all(nrm.dot(d) <= 0.05 or sum(g.ray_cast(o, d, 40)[0] is None for o in few_pts) * part * nrm.dot(d) <= limit for d in look):
+                dead.append(p.index)
+                slim += 1
         bm = bmesh.new()
         bm.from_mesh(me)
         bm.faces.ensure_lookup_table()
@@ -73,5 +82,5 @@ def make(kit, step=0.08, kmax=24):
         a.face_groups = [g for i, g in enumerate(a.face_groups) if i not in dead]
         me.calc_loop_triangles()
         a.stats["tris"] = len(me.loop_triangles)
-        print(f"YETI_CULL граней {len(dead)}, лучи из {int((~hidden).sum())} точек из {len(pts)}, осталось {a.stats['tris']} тр.")
+        print(f"YETI_CULL граней {len(dead)} (почти невидимых {slim}), лучи из {int((~hidden).sum())} точек из {len(pts)}, осталось {a.stats['tris']} тр.")
     return cull

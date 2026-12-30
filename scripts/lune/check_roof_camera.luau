@@ -7,7 +7,10 @@
 -- набора Old не гаснет ничего. То же у тумбы днём. Плоскость — там же, где MuseumSpace.OnRoofLocal. Внизу, в зале (D125
 -- п. 3б): монстр, к которому подошли и смотрят на него, не гаснет, и сбоку тоже (D127 п. 8); зашёл глубже четверти его
 -- размера вдоль взгляда, смотрит вдоль бока, спиной, другой этаж — гаснет, как прежде.
--- Запуск из корня репозитория: lune run scripts/lune/check_roof_camera.luau. Ошибка — код 1.
+-- Масштаб и место босса — как у Services/RoofBossService: Fit по стойке, месту на все позы (Room) и макушке (Crown).
+-- Запуск из корня репозитория: lune run scripts/lune/check_roof_camera.luau [k/n]. Без слова — всё сразу (около полутора
+-- минут); «1/2» и «2/2» — половины: боссы и виды делятся поровну через одного, вместе половины проверяют ровно то же,
+-- что запуск целиком. Ошибка — код 1.
 
 local process = require("@lune/process")
 
@@ -37,7 +40,21 @@ local BOSSES = {
 	{ 4, "Boss4SphinxRig" },
 	{ 5, "Boss5YetiRig" },
 	{ 10, "Boss10DragonRig" },
+	{ 101, "Boss1Dog2Rig" }, -- новые модели D142: на крыше им нужно место на все позы (Room)
+	{ 102, "Boss2Brute2Rig" }, -- и рост — по макушке (Crown)
 }
+local PART, PARTS = 1, 1 -- какая часть проверки: k из n
+if process.args[1] then
+	local k, n = string.match(process.args[1], "^(%d+)/(%d+)$")
+	PART, PARTS = tonumber(k) or 0, tonumber(n) or 0
+	assert(
+		PART >= 1 and PART <= PARTS,
+		"часть проверки — k/n, например 1/2, а не " .. process.args[1]
+	)
+end
+local function mine(index: number): boolean
+	return (index - 1) % PARTS + 1 == PART
+end
 local ZOOMS, TILTS = { 12.5, 24 }, { -10, 10, 25 }
 local STEP = 13 -- сетка мест игрока, стадов
 local STAND, HEAD = 3, 4.5 -- корень и фокус камеры над полом
@@ -77,6 +94,14 @@ local function covered(part, a, b, pad: number?): boolean
 		end
 	end
 	return from <= to
+end
+
+-- Проходит ли отрезок через шар вида: все углы его деталей — внутри шара (проверено в thing), мимо шара — мимо деталей.
+local function through(t, a, b): boolean
+	local ab, to = b - a, t.center - a
+	local len2 = ab:Dot(ab)
+	local at = if len2 > 1e-9 then math.clamp(to:Dot(ab) / len2, 0, 1) else 0
+	return (to - ab * at).Magnitude <= t.radius
 end
 
 local function thing(name: string, parts, center, size)
@@ -155,9 +180,12 @@ local function boss(zone: number, name: string, moment: number)
 	if rig.MembraneMesh then
 		grow(rig.MembraneMesh.center, rig.MembraneMesh.size)
 	end
-	local k = RoofBossRules.Scale(hi - lo)
+	local room = rig.Room
+	local k = RoofBossRules.Fit(hi - lo, room and room.Max - room.Min, rig.Crown)
 	local size = (hi - lo) * k
-	local home = CFrame.new(0, -F, 0) * RoofBossRules.BoxFrame(size) * CFrame.new(-(lo + hi) / 2 * k)
+	-- у кого есть место на все позы, тот и стоит серединой этого места, а не габарита в покое
+	local from, to = if room then room.Min else lo, if room then room.Max else hi
+	local home = CFrame.new(0, -F, 0) * RoofBossRules.BoxFrame((to - from) * k) * CFrame.new(-(from + to) / 2 * k)
 	local pose = BossAnim.Sample(rig, { state = "Sleep", t = moment, clock = moment, moving = false })
 	local joints, parts, made = {}, {}, {}
 	local function add(part, joint, center, box, head)
@@ -179,7 +207,9 @@ local function boss(zone: number, name: string, moment: number)
 			else home * CFrame.new(info.pivot * k)
 		local move = pose[part] or CFrame.identity
 		joints[part] = up * CFrame.new(move.Position * k) * (move - move.Position)
-		add(part, joints[part], info.center, info.size, if string.find(part, "^Eye") then info.parent else nil)
+		-- веки и глаза (Lids, EyelidL, EyeL…) — по имени, как в Shared/RoofCamera.Groups
+		local lid = string.find(part, "^Eye") or string.find(part, "^Lid")
+		add(part, joints[part], info.center, info.size, if lid then info.parent else nil)
 	end
 	for part, extra in rig.Extras or {} do
 		add(part, joints[extra.joint], extra.center, extra.size, if extra.eye then extra.joint else nil)
@@ -258,11 +288,12 @@ local function look(things, feet, zoom: number, yaw: number, tilt: number)
 	end
 	count.old += if next(off) then 1 else 0
 	local before, after, n = false, false, 0
+	local some = next(out) ~= nil
 	for _, t in things do
-		-- шар с большим запасом: дальше него деталей нет
-		if (t.center - focus).Magnitude < t.radius * 1.5 + zoom then
+		local on = through(t, eye, focus) or through(t, eye, root)
+		if on or some then
 			for _, part in t.parts do
-				if covered(part, eye, focus) or covered(part, eye, root) then
+				if on and (covered(part, eye, focus) or covered(part, eye, root)) then
 					before = true
 					after = after or not out[part]
 				end
@@ -320,12 +351,18 @@ for x = -R.Outer + 3, R.Outer - 3, STEP do
 		end
 	end
 end
-local round = 0
-for first = 1, #ids, RoofSlots.Count do
-	round += 1
+-- кругов — сколько нужно, чтобы на крыше побывали все виды и все боссы
+local rounds = math.max(math.ceil(#ids / RoofSlots.Count), #BOSSES)
+local onRoof = {}
+for round = 1, rounds do
+	if not mine(round) then
+		continue
+	end
+	local first = (round - 1) * RoofSlots.Count + 1
 	local moment = round * 1.7
 	local spec = BOSSES[(round - 1) % #BOSSES + 1]
 	local things = { boss(spec[1], spec[2], moment) }
+	table.insert(onRoof, spec[2])
 	for i = 1, RoofSlots.Count do
 		local id = ids[(first + i - 2) % #ids + 1]
 		local tall = ItemFactory.Create(id, "Legendary", "Roof").Size.Y
@@ -335,12 +372,15 @@ for first = 1, #ids, RoofSlots.Count do
 		around(things, at)
 	end
 end
-check(round >= #BOSSES, "на крыше были не все боссы")
+check(#onRoof == (rounds - PART) // PARTS + 1 and rounds >= #BOSSES, "на крыше были не все боссы")
 local roof = table.clone(count)
 
 -- у тумбы днём: музей 3, все виды по очереди, игрок — вокруг на земле
 local X = RoofSlots.PlinthX(3)
 for i, id in ids do
+	if not mine(i) then
+		continue
+	end
 	local tall = ItemFactory.Create(id, "Legendary", "Roof").Size.Y
 	local things = { monster(id, RoofSlots.Plinth(CFrame.identity, tall, 3), i * 1.3) }
 	for _, off in { { 40, 0 }, { -40, 0 }, { 0, 50 }, { 0, -50 }, { 36, -47 }, { -36, -47 } } do
@@ -348,6 +388,9 @@ for i, id in ids do
 	end
 end
 
+if PARTS > 1 then
+	print(("часть %d из %d: %s"):format(PART, PARTS, table.concat(onRoof, ", ")))
+end
 print(
 	("крыша: видов %d, мест игрока %d; закрыт до гашения — %d, после — %d; камера под плитой: было %d, стало %d; погашено в среднем %.1f, не больше %d"):format(
 		roof.views,

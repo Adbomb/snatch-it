@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sphinx_body import FPS, LEGS, SIDES, Sphinx, log, pack, rot, smooth  # noqa: E402
+from sphinx_body import FPS, LEGS, SIDES, Sphinx, fly, log, pack, rot, smooth, spread  # noqa: E402
 from sphinx_clip import Clip, bump, meet, ring, settle  # noqa: E402
 
 TAU = 2 * math.pi
@@ -30,11 +30,11 @@ PHASE = {"BL": 0.0, "FL": 0.27, "BR": 0.5, "FR": 0.77}  # шаг большой 
 # ── позы (числа листа, как в scripts/blender/bosses2/sphinx2_poses.py)
 FORE = {"L": (3, -18, 0, (0, 0, 5)), "R": (2, 14, 0, (0, 0, -5))}
 HIND = {"L": (2, 18, 0, 4, (0, 0, 5)), "R": (3, -14, 0, -6, (0, 0, -5))}
-STAND = dict(torso=(-3, 0, 3), move=(2, 4, 15), pel=(2, 0, -3), neck=(3, 0, -3), head=(0, 0, -7), fore=FORE, hind=HIND, wing=(-3, 0, -4), ear=-6, tail=((6, 0, 0), (8, 0, 8), (12, 0, 6), (10, 0, 0)))
+STAND = dict(torso=(-3, 0, 3), move=(2, 4, 15), pel=(2, 0, -3), neck=(3, 0, -3), head=(0, 0, -7), fore=FORE, hind=HIND, wing=fly(13, 22), ear=-6, tail=((6, 0, 0), (8, 0, 8), (12, 0, 6), (10, 0, 0)))
 SLEEP = dict(torso=(5, 0, 0), move=(0, 0, 137), pel=(-4, 0, 0), neck=(44, 0, 3), head=(-16, 6, 6), lid=0.0, brow=(-8, 0), ear=-10,
              fore={"L": (2, -164, 0, (0, 0, 3), (0.6, 0.5, -0.6)), "R": (12, -160, 0, (0, 0, -10), (-0.6, 0.5, -0.6))},
-             hind={"L": (18, -126, 0, -62, (0, 0, 8), (0.3, -1, 0.2)), "R": (18, -116, 0, -62, (0, 0, -8), (-0.3, -1, 0.2))},
-             wing=(-60, 0, 7), tip=(70, -18, 11), ways=((0.35, 1, -0.75), (0.8, 0.8, -0.3), (1, -0.1, 0), (0.75, -1, 0.05)))
+             hind={"L": (18, -150, 0, -62, (0, 0, 8), (0.3, -1, 0.2)), "R": (18, -156, 0, -62, (0, 0, -8), (-0.3, -1, 0.2))},
+             wing=(26, 80, -8), ways=((0.35, 1, -0.75), (0.8, 0.8, -0.3), (1, -0.1, 0), (0.75, -1, 0.05)))
 
 
 LOW = dict(lift=0.16, roll=4.0, land=-2.0, fold=2.0)  # задняя лапа под низким тазом не шагает, а подбирается по земле
@@ -86,7 +86,7 @@ def idle(rig):
 # ── шаг
 def walk(rig):
     """Шаг большой кошки: лапы по очереди, грудь проседает на каждой передней лапе, таз и плечи ходят врозь, голова плывёт ровно, хвост метёт."""
-    W = rig.pose(**of(STAND, torso=(3, 0, 0), move=(0, -14, 26), pel=(-3, 0, 0), neck=(8, 0, 0), head=(-9, 0, 0), wing=(2, 0, -3), tip=(3, 0, 0), ear=4, tail=((14, 0, 0), (12, 0, 0), (12, 0, 0), (8, 0, 0))))
+    W = rig.pose(**of(STAND, torso=(3, 0, 0), move=(0, -14, 26), pel=(-3, 0, 0), neck=(8, 0, 0), head=(-9, 0, 0), wing=fly(16, 20), ear=4, tail=((14, 0, 0), (12, 0, 0), (12, 0, 0), (8, 0, 0))))
     c = Clip(rig, "walk", "Шаг", PERIOD, W, loop=True)
     f = lambda t, late=0.0, n=1: TAU * n * (t / PERIOD - late)  # noqa: E731
     fl, bl = PHASE["FL"], PHASE["BL"]
@@ -136,15 +136,15 @@ def paw(rig):
     S = rig.pose(**STAND)
     c = Clip(rig, "heavy_paw", "Тяжёлая лапа", 1.3, S, events={LEAD: 0.45, "лапа в землю": 0.7})
     L, HL, HR = FORE["L"], (6, 24, 0, 10, (0, 0, 8)), (8, -20, 0, -8, (0, 0, -8))
-    c.key(0.14, rig.pose(**of(STAND, torso=(5, 2, 6), move=(12, 12, 34), pel=(-4, 0, -4), neck=(6, 0, -4), head=(-4, 0, -8), wing=(-8, 2, 4), tip=(-5, 0, 0), ear=8, brow=(3, 0))))
+    c.key(0.14, rig.pose(**of(STAND, torso=(5, 2, 6), move=(12, 12, 34), pel=(-4, 0, -4), neck=(6, 0, -4), head=(-4, 0, -8), wing=fly(3, 29), ear=8, brow=(3, 0))))
     U = of(STAND, torso=(-23, 8, 12), move=(16, 4, -2), pel=(17, -5, -8), neck=(3, 0, -6), head=(3, -5, -12), jaw=20, brow=(8, 3), ear=14, fore={"L": L, "R": (52, -84, -424, (-14, 14, 10), (-0.7, 0.2, -1))}, hind={"L": HL, "R": HR},
-           wing=(10, -9, -20), tip=(4, -6, 0), tail=((24, 0, -8), (24, 0, -12), (22, 0, -12), (14, 0, 0)))
+           wing=fly(30, 0), tail=((24, 0, -8), (24, 0, -12), (22, 0, -12), (14, 0, 0)))
     c.key(0.42, rig.pose(**U)).key(0.54, rig.pose(**of(U, torso=(-26, 9, 14), move=(17, 5, -6), jaw=24)))
     D = of(STAND, torso=(17, -7, -9), move=(-10, -44, 62), pel=(-9, 4, 8), neck=(9, 0, 4), head=(-10, 2, 6), jaw=16, brow=(9, 5), ear=16, fore={"L": (*L, (0.9, 0.7, 0.4)), "R": (0, -118, 0, (0, 0, 2), (-1.0, 0.45, 0.35))}, hind={"L": HL, "R": HR},
-           wing=(-10, 4, -6), tip=(-10, 4, 0), tail=((2, 0, 6), (4, 0, 10), (6, 0, 10), (8, 0, 0)))
+           wing=fly(9, 14, -4), tail=((2, 0, 6), (4, 0, 10), (6, 0, 10), (8, 0, 0)))
     c.key(0.7, rig.pose(**D), wave=0.6).key(0.81, rig.pose(**of(D, torso=(23, -9, -11), move=(-12, -50, 84), neck=(12, 0, 4), jaw=10)))
-    c.key(0.95, rig.pose(**of(D, torso=(17, -6, -7), move=(-8, -38, 66), jaw=6, wing=(2, 0, -6), tip=(4, 0, 0))))
-    c.key(1.13, rig.pose(**of(STAND, torso=(4, 0, 0), move=(2, -10, 30), neck=(4, 0, -2), head=(-2, 0, -6), jaw=2, wing=(-5, 0, -2))))
+    c.key(0.95, rig.pose(**of(D, torso=(17, -6, -7), move=(-8, -38, 66), jaw=6, wing=fly(15, 17))))
+    c.key(1.13, rig.pose(**of(STAND, torso=(4, 0, 0), move=(2, -10, 30), neck=(4, 0, -2), head=(-2, 0, -6), jaw=2, wing=fly(10, 23))))
     c.fly("FR", 0.05, [(0.3, (32, -52, -196), (26, 10, 0)), (0.44, (52, -78, -390), (-4, 14, 8)), (0.53, (51, -98, -424), (-18, 11, 7)), (0.62, (32, -134, -292), (-6, 6, 4)), (0.7, (0, -118, 0), (0, 0, 2))], 24)
     c.step("FR", 0.94, 1.28, FORE["R"][:2], -5, 0.6, 14, fold=14)
     c.hit(0.71, 0.32, 3.6, wings=9).blink(0.74)
@@ -157,16 +157,16 @@ def tail(rig):
     c = Clip(rig, "tail_strike", "Удар хвостом", 1.4, S, events={LEAD: 0.5, "хвост попал": 0.75})
     c.stiff = 5.0
     HANG = ("t1", "t2", "t3", "ts")
-    W = of(STAND, torso=(6, 6, 4), move=(14, 2, 34), pel=(-4, 4, -14), neck=(2, 0, -2), head=(-2, 0, -12), jaw=6, brow=(7, 3), ear=10, wing=(-8, 3, 6), tip=(-4, 0, 0), ways=((-0.6, 1, 0.45), (-0.95, 0.6, 0.35), (-1, 0.1, 0.25), (-0.9, -0.1, 0.5)))
+    W = of(STAND, torso=(6, 6, 4), move=(14, 2, 34), pel=(-4, 4, -14), neck=(2, 0, -2), head=(-2, 0, -12), jaw=6, brow=(7, 3), ear=10, wing=fly(5, 28), ways=((-0.6, 1, 0.45), (-0.95, 0.6, 0.35), (-1, 0.1, 0.25), (-0.9, -0.1, 0.5)))
     c.key(0.24, rig.pose(**of(W, torso=(4, 4, 6), move=(8, 4, 28), pel=(-2, 2, -6))), skip=HANG).key(0.5, rig.pose(**W), skip=HANG)
-    H = of(STAND, torso=(8, -8, -34), move=(-6, 4, 40), pel=(-7, 3, -26), neck=(-3, 0, 18), head=(-5, 3, 18), jaw=20, brow=(9, 4), ear=14, wing=(8, -4, -26), tip=(4, -6, -4), pend=-7, ways=((0.95, 0.35, 0.45), (0.8, -0.6, 0.2), (0.35, -1, -0.1), (0.1, -1, -0.3)))
+    H = of(STAND, torso=(8, -8, -34), move=(-6, 4, 40), pel=(-7, 3, -26), neck=(0, 0, 14), head=(-8, 3, 13), jaw=20, brow=(9, 4), ear=14, wing=fly(22, 6, -5), pend=-7, ways=((0.95, 0.35, 0.45), (0.8, -0.6, 0.2), (0.35, -1, -0.1), (0.1, -1, -0.3)))
     c.key(0.75, rig.pose(**H), skip=HANG, wave=0.8).key(0.88, rig.pose(**of(H, torso=(9, -9, -38), move=(-8, 6, 46), pel=(-7, 2, -28), jaw=12)), skip=HANG)
-    c.key(1.14, rig.pose(**of(STAND, torso=(4, -2, -10), move=(0, 2, 32), pel=(-1, 0, -12), neck=(3, 0, 4), head=(-2, 0, 0), jaw=3, wing=(-6, 0, -2))), skip=HANG)
+    c.key(1.14, rig.pose(**of(STAND, torso=(4, -2, -10), move=(0, 2, 32), pel=(-1, 0, -12), neck=(3, 0, 4), head=(-2, 0, 0), jaw=3, wing=fly(9, 21))), skip=HANG)
     # хвост: звено за звеном, как кнут
     w, h, back = rig.pose(**W), rig.pose(**H), rig.pose(**of(STAND, tail=((14, 0, 10), (12, 0, 22), (12, 0, 18), (10, 0, 8))))
     for n, ch in enumerate(HANG):
         c.key(0.3 + 0.04 * n, {ch: w[ch]}, wave=0).key(0.46 + 0.03 * n, {ch: w[ch] * 1.08}, wave=0).key(0.7 + 0.025 * n, {ch: h[ch]}, wave=0).key(0.86 + 0.03 * n, {ch: h[ch] * 1.05}, wave=0).key(1.16 + 0.04 * n, {ch: back[ch]}, wave=0)
-    c.step("BR", 0.06, 0.3, (-88, 14), -30, 0.35, 12, fold=6).step("BL", 0.24, 0.54, (72, -60), -26, 0.25, 9, fold=3).step("FL", 0.46, 0.73, (4, -44), -16, 0.5, 14, fold=12)
+    c.step("BR", 0.06, 0.3, (-88, 14), -30, 0.35, 12, fold=6).step("BL", 0.24, 0.54, (86, -38), -26, 0.25, 9, fold=3).step("FL", 0.46, 0.73, (4, -44), -16, 0.5, 14, fold=12)
     c.step("FL", 0.88, 1.16, FORE["L"][:2], 5, 0.5, 14, fold=12).step("BL", 0.96, 1.2, HIND["L"][:2], 5, 0.35, 12, fold=6).step("BR", 1.14, 1.38, HIND["R"][:2], -5, 0.35, 12, fold=6)
     c.hit(0.76, 0.18, 2.0, wings=6).blink(0.12, 0.98)
     return breath(c, 1.4, 0.3)
@@ -177,7 +177,7 @@ def hurt(rig):
     """Получил удар: голова отлетела, грудь за ней, крылья хлопнули; лапы на месте."""
     S = rig.pose(**STAND)
     c = Clip(rig, "hit", "Получил удар", 0.4667, S, wave=0.35, soft=0.6)
-    c.key(0.1, rig.pose(**of(STAND, torso=(-8, 7, -7), move=(6, 18, 18), pel=(5, -4, 4), neck=(-7, 0, -8), head=(-12, 8, -14), jaw=16, lid=0.3, brow=(-7, 0), ear=20, wing=(6, -4, -16), tip=(6, -6, 0))))
+    c.key(0.1, rig.pose(**of(STAND, torso=(-8, 7, -7), move=(6, 18, 18), pel=(5, -4, 4), neck=(-7, 0, -8), head=(-12, 8, -14), jaw=16, lid=0.3, brow=(-7, 0), ear=20, wing=fly(25, 5))))
     c.key(0.26, rig.pose(**of(STAND, torso=(3, -2, 7), move=(2, -4, 27), neck=(5, 0, 0), head=(2, -2, -4), jaw=5, lid=0.8)))
     return c
 
@@ -185,37 +185,37 @@ def hurt(rig):
 def victory(rig):
     """Победа: вырос, крылья во всю ширь, голова к небу; тяжело припечатал лапой, как печатью, и довольно оглядел поле."""
     S = rig.pose(**STAND)
-    c = Clip(rig, "victory", "Победа: крылья настежь", 2.6, S, events={"лапа в землю": 1.22})
-    c.key(0.2, rig.pose(**of(STAND, torso=(6, 0, 4), move=(2, 0, 38), neck=(8, 0, -3), head=(4, 0, -4), wing=(-14, 2, 6), tip=(-6, 0, 0), lid=0.6)))
-    U = of(STAND, torso=(-12, 0, 2), move=(4, 4, 0), pel=(9, 0, -2), neck=(-3, 0, -2), head=(-14, 0, -4), jaw=26, lid=0.45, brow=(-4, 0), ear=8, wing=(-2, -6, -40), tip=(8, -24, -6), tail=((26, 0, 6), (28, 0, 10), (28, 0, 8), (16, 0, 0)))
-    c.key(0.62, rig.pose(**U)).key(0.98, rig.pose(**of(U, torso=(-16, 6, 5), move=(14, 5, 0), head=(-11, -3, -10), jaw=30, wing=(4, -6, -42))))
-    c.key(1.22, rig.pose(**of(U, torso=(7, -4, -4), move=(-6, -20, 40), pel=(-3, 2, 4), neck=(-1, 0, 0), head=(-8, 0, -2), jaw=14, lid=0.7, wing=(-10, -2, -34), tip=(-4, -16, 0))))
-    c.key(1.75, rig.pose(**of(STAND, torso=(-5, 0, -2), move=(-2, 0, 16), neck=(0, 0, 4), head=(-9, 0, 12), jaw=6, lid=0.5, brow=(-3, 0), wing=(-4, -3, -20), tip=(2, -8, 0))))
-    c.key(2.2, rig.pose(**of(STAND, torso=(-1, 0, 2), move=(2, 2, 22), head=(-5, 0, -10), lid=0.7, wing=(-6, 0, -4))))
-    c.fly("FR", 0.62, [(0.92, (22, -36, -110), (24, 6, 0)), (1.06, (26, -52, -168), (4, 8, 4)), (1.14, (14, -44, -112), (-2, 4, 2)), (1.22, (8, -34, 0), (0, 0, -2))], 18)
-    c.step("FR", 1.95, 2.3, FORE["R"][:2], -5, 0.6, 18).hit(1.23, 0.28, 3.0, wings=8).blink(1.5, 2.3)
-    return breath(c, 2.6, 0.5)
+    c = Clip(rig, "victory", "Победа: крылья настежь", 2.2, S, events={"лапа в землю": 1.12})
+    c.key(0.18, rig.pose(**of(STAND, torso=(6, 0, 4), move=(2, 0, 38), neck=(8, 0, -3), head=(4, 0, -4), wing=fly(-1, 30), lid=0.6)))
+    U = of(STAND, torso=(-12, 0, 2), move=(4, 4, 0), pel=(9, 0, -2), neck=(-3, 0, -2), head=(-14, 0, -4), jaw=26, lid=0.45, brow=(-4, 0), ear=8, wing=fly(35, -20), tip=6, tail=((26, 0, 6), (28, 0, 10), (28, 0, 8), (16, 0, 0)))
+    c.key(0.56, rig.pose(**U)).key(0.9, rig.pose(**of(U, torso=(-16, 6, 5), move=(14, 5, 0), head=(-11, -3, -10), jaw=30, wing=fly(37, -20))))
+    c.key(1.12, rig.pose(**of(U, torso=(7, -4, -4), move=(-6, -20, 40), pel=(-3, 2, 4), neck=(-1, 0, 0), head=(-8, 0, -2), jaw=14, lid=0.7, wing=fly(20, -11), tip=-8)))
+    c.key(1.5, rig.pose(**of(STAND, torso=(-5, 0, -2), move=(-2, 0, 16), neck=(0, 0, 4), head=(-9, 0, 12), jaw=6, lid=0.5, brow=(-3, 0), wing=fly(23, 6), tail=((15, 0, 4), (17, 0, 10), (19, 0, 8), (12, 0, 4)))))
+    c.key(1.84, rig.pose(**of(STAND, torso=(-1, 0, 2), move=(2, 2, 22), head=(-5, 0, -10), lid=0.7, wing=fly(9, 19))))
+    c.fly("FR", 0.56, [(0.83, (22, -36, -110), (24, 6, 0)), (0.96, (26, -52, -168), (4, 8, 4)), (1.04, (14, -44, -112), (-2, 4, 2)), (1.12, (8, -34, 0), (0, 0, -2))], 18)
+    c.step("FR", 1.62, 1.94, FORE["R"][:2], -5, 0.6, 18).hit(1.13, 0.28, 3.0, wings=8).blink(1.34, 1.88)
+    return breath(c, 2.2, 0.5)
 
 
 def defeat(rig):
     """Поражение: отшатнулся, передние лапы разъехались, рухнул на брюхо, голова на лапах кружится; тяжело поднялся."""
     S = rig.pose(**STAND)
-    c = Clip(rig, "defeat", "Поражение", 2.6, S, events={"упал": 0.9})
-    c.key(0.14, rig.pose(**of(STAND, torso=(-13, -6, -8), move=(4, 26, 12), pel=(8, 3, 6), neck=(-6, 0, -6), head=(-12, 6, -14), jaw=22, lid=0.3, brow=(-8, 0), ear=20, wing=(8, -6, -22), tip=(6, -8, 0))))
-    c.key(0.46, rig.pose(**of(STAND, torso=(4, 9, 9), move=(18, -4, 48), pel=(-3, -5, -6), neck=(6, 0, 2), head=(6, -8, 6), jaw=12, lid=0.5, brow=(-8, 0), ear=16, wing=(-6, -4, -26), tip=(-4, -8, 0))))
-    D = of(SLEEP, torso=(8, 6, 4), move=(8, -6, 124), pel=(-7, -5, -4), neck=(40, 0, 2), head=(-14, 6, 4), jaw=12, lid=0.35, brow=(-8, 0), ear=14, wing=(-32, 4, -20), tip=(8, 2, 0),
-           fore={"L": (14, -142, 0, (0, 0, 8), (0.6, 0.4, -0.6)), "R": (18, -122, 0, (0, 0, -10), (-0.6, 0.4, -0.6))}, hind={"L": (22, -70, 0, -58, (0, 0, 10), (0.4, -1, 0.3)), "R": (20, -78, 0, -58, (0, 0, -10), (-0.4, -1, 0.3))},
+    c = Clip(rig, "defeat", "Поражение", 2.4, S, events={"упал": 0.86})
+    c.key(0.14, rig.pose(**of(STAND, torso=(-13, -6, -8), move=(4, 26, 12), pel=(8, 3, 6), neck=(-6, 0, -6), head=(-12, 6, -14), jaw=22, lid=0.3, brow=(-8, 0), ear=20, wing=fly(25, 3))))
+    c.key(0.44, rig.pose(**of(STAND, torso=(4, 9, 9), move=(18, -4, 48), pel=(-3, -5, -6), neck=(6, 0, 2), head=(6, -8, 6), jaw=12, lid=0.5, brow=(-8, 0), ear=16, wing=(10, 14, 6), tip=-6)))
+    D = of(SLEEP, torso=(8, 6, 4), move=(8, -6, 124), pel=(-7, -5, -4), neck=(40, 0, 2), head=(-14, 6, 4), jaw=12, lid=0.35, brow=(-8, 0), ear=14, wing=(12, 44, 0), tip=-6,
+           fore={"L": (14, -142, 0, (0, 0, 8), (0.6, 0.4, -0.6)), "R": (18, -122, 0, (0, 0, -10), (-0.6, 0.4, -0.6))}, hind={"L": (24, -96, 0, -58, (0, 0, 10), (0.4, -1, 0.3)), "R": (24, -116, 0, -58, (0, 0, -10), (-0.4, -1, 0.3))},
            tail=((-6, 0, 8), (-4, 0, 16), (6, 0, 12), (8, 0, 6)), ways=None)
-    c.key(0.92, rig.pose(**D)).key(1.55, rig.pose(**of(D, torso=(7, -3, -3), move=(-4, -4, 121), neck=(36, 0, -2))))
-    c.key(1.95, rig.pose(**of(STAND, torso=(7, -3, -2), move=(-2, -2, 62), pel=(-2, 0, 0), neck=(16, 0, 0), head=(-4, 0, -4), jaw=5, lid=0.7, brow=(-3, 0), wing=(-16, 0, -4), tip=(8, 0, 0))))
-    c.key(2.3, rig.pose(**of(STAND, torso=(-5, 2, 4), move=(4, 8, 12), head=(3, 0, -5), jaw=3)))
-    k = lambda t: bump(t, 0.95, 1.85, 0.3)  # noqa: E731
+    c.key(0.88, rig.pose(**D)).key(1.36, rig.pose(**of(D, torso=(7, -3, -3), move=(-4, -4, 121), neck=(36, 0, -2))))
+    c.key(1.76, rig.pose(**of(STAND, torso=(7, -3, -2), move=(-2, -2, 62), pel=(-2, 0, 0), neck=(16, 0, 0), head=(-4, 0, -4), jaw=5, lid=0.7, brow=(-3, 0), wing=(10, 8, 14))))
+    c.key(2.1, rig.pose(**of(STAND, torso=(-5, 2, 4), move=(4, 8, 12), head=(3, 0, -5), jaw=3)))
+    k = lambda t: bump(t, 0.9, 1.68, 0.28)  # noqa: E731
     c.add("head", lambda t: (4 * math.sin(TAU * 1.25 * t) * k(t), 13 * math.cos(TAU * 1.25 * t) * k(t), 8 * math.sin(TAU * 1.25 * t + 0.6) * k(t))).add("neck", lambda t: (2 * math.sin(TAU * 1.25 * t + 0.4) * k(t), 6 * math.cos(TAU * 1.25 * t + 0.3) * k(t), 0))
     c.add("chest", lambda t: (1.2 * math.sin(TAU * 1.25 * t + 0.6) * k(t), 2 * math.cos(TAU * 1.25 * t + 0.5) * k(t), 2 * math.sin(TAU * 1.25 * t + 1.0) * k(t)))
-    c.step("FL", 0.3, 0.6, (14, -142), 8, 0.6, 16).step("FR", 0.46, 0.78, (18, -122), -10, 0.6, 16).step("BL", 0.4, 0.66, (22, -70), 10, **LOW).step("BR", 0.54, 0.8, (20, -78), -10, **LOW)
-    c.step("FL", 1.62, 1.94, FORE["L"][:2], 5, 0.75, 14).step("FR", 1.82, 2.14, FORE["R"][:2], -5, 0.75, 14).step("BL", 2.02, 2.28, HIND["L"][:2], 5, 0.3, 12, fold=6).step("BR", 2.18, 2.44, HIND["R"][:2], -5, 0.3, 12, fold=6)
-    c.hit(0.9, 0.12, 3.5, wings=9).blink(1.2, 2.05)
-    return breath(c, 1.3, 0.8)
+    c.step("FL", 0.28, 0.58, (14, -142), 8, 0.6, 16).step("FR", 0.44, 0.75, (18, -122), -10, 0.6, 16).step("BL", 0.36, 0.64, (24, -96), 10, **LOW).step("BR", 0.5, 0.78, (24, -116), -10, **LOW)
+    c.step("FL", 1.42, 1.74, FORE["L"][:2], 5, 0.75, 14).step("FR", 1.62, 1.94, FORE["R"][:2], -5, 0.75, 14).step("BL", 1.8, 2.08, HIND["L"][:2], 5, 0.3, 12, fold=6).step("BR", 1.98, 2.26, HIND["R"][:2], -5, 0.3, 12, fold=6)
+    c.hit(0.86, 0.12, 3.5, wings=9).blink(1.16, 1.9)
+    return breath(c, 1.2, 0.8)
 
 
 def roar(rig):
@@ -223,12 +223,12 @@ def roar(rig):
     S = rig.pose(**STAND)
     c = Clip(rig, "roar", "Рык", 2.8, S, events={"рык": 0.9})
     c.key(0.2, rig.pose(**of(STAND, torso=(5, 0, 4), move=(2, 0, 34), neck=(8, 0, -2), head=(2, 0, -5))))
-    IN = of(STAND, torso=(-15, 0, 2), move=(0, 12, -4), pel=(12, 0, -1), neck=(-8, 0, 0), head=(6, 0, -4), jaw=5, lid=0.5, brow=(8, 4), ear=4, wing=(4, 0, 6), tip=(2, 2, 4), tail=((10, 0, 0), (14, 0, 0), (18, 0, 0), (14, 0, 0)))
+    IN = of(STAND, torso=(-15, 0, 2), move=(0, 12, -4), pel=(12, 0, -1), neck=(-8, 0, 0), head=(6, 0, -4), jaw=5, lid=0.5, brow=(8, 4), ear=4, wing=fly(6, 32), tail=((10, 0, 0), (14, 0, 0), (18, 0, 0), (14, 0, 0)))
     c.key(0.62, rig.pose(**IN)).key(0.76, rig.pose(**of(IN, torso=(-17, 0, 2), move=(0, 13, -6), neck=(-10, 0, 0))))
     fore, hind = {"L": (14, -34, 0, (0, 0, 9)), "R": (14, -20, 0, (0, 0, -9))}, {"L": (14, 26, 0, 8, (0, 0, 10)), "R": (14, 14, 0, 4, (0, 0, -10))}
-    R = of(STAND, torso=(4, 0, 0), move=(0, -26, 24), pel=(3, 0, 0), neck=(27, 0, 0), head=(-35, 0, 0), jaw=54, brow=(14, 8), ear=20, fore=fore, hind=hind, wing=(-4, -6, -42), tip=(8, -26, -6), tail=((24, 0, 0), (26, 0, 6), (26, 0, 0), (14, 0, 0)))
+    R = of(STAND, torso=(2, 0, 0), move=(0, -26, 24), pel=(5, 0, 0), neck=(31, 0, 0), head=(-36, 0, 0), jaw=54, brow=(14, 8), ear=20, fore=fore, hind=hind, wing=fly(31, -20), tip=6, tail=((24, 0, 0), (26, 0, 6), (26, 0, 0), (14, 0, 0)))
     c.key(0.98, rig.pose(**R), wave=0.8).key(1.5, rig.pose(**of(R, torso=(2, 0, 2), move=(0, -20, 22), jaw=50))).key(2.0, rig.pose(**of(R, torso=(5, 0, -2), move=(0, -28, 28), jaw=53)))
-    c.key(2.4, rig.pose(**of(STAND, torso=(3, 0, 3), move=(2, -4, 32), neck=(8, 0, -2), head=(-4, 0, -5), jaw=8, brow=(5, 2), wing=(-8, 0, -8))))
+    c.key(2.4, rig.pose(**of(STAND, torso=(3, 0, 3), move=(2, -4, 32), neck=(8, 0, -2), head=(-4, 0, -5), jaw=8, brow=(5, 2), wing=fly(16, 12))))
     k = lambda t: bump(t, 0.92, 2.25, 0.25)  # noqa: E731
     w = lambda t, late=0.0: math.sin(TAU * (t - 0.92 - late) / 0.9)  # noqa: E731
     c.add("neck", lambda t: (1.6 * w(t, 0.1) * k(t), 5 * w(t, 0.04) * k(t), 0)).add("head", lambda t: (2.6 * math.sin(TAU * (t - 0.92) / 0.45) * k(t), 14 * w(t) * k(t), 8 * w(t, 0.1) * k(t)))
@@ -258,12 +258,12 @@ def asleep(rig):
 
 
 def wings(c, rows):
-    """Крылья отдельной дорожкой: rows — [(секунда, плечо крыла, конец крыла)…]; складывается сначала конец, раскрывается — сначала плечо."""
+    """Крылья отдельной дорожкой: rows — [(секунда, плечо крыла, конец крыла)…]; крыло ходит целиком от плеча."""
     for t, w, q in rows:
         for side, s in zip(SIDES, (1.0, -1.0)):
             for ch, v in (("wi", w), ("wt", q)):
                 if v is not None:
-                    c.key(t, {ch + side: log(rot(v[0], v[1] * s, v[2] * s))}, wave=0)
+                    c.key(t, {ch + side: log(spread(v, s))}, wave=0)
     return c
 
 
@@ -277,26 +277,35 @@ def wake(rig):
     G = of(STAND, torso=(-3, -4, 2), move=(-6, -16, 84), pel=(0, 2, 0), neck=(10, 0, 0), head=(4, 0, -6), jaw=4, brow=(5, 0), hind={"L": SLEEP["hind"]["L"], "R": SLEEP["hind"]["R"]}, ways=SLEEP["ways"])
     c.key(1.26, rig.pose(**G), skip=WI).key(1.6, rig.pose(**of(STAND, torso=(6, 4, 2), move=(8, -6, 38), pel=(-6, -2, 0), neck=(4, 0, 0), head=(-4, 0, -6), jaw=3)), skip=WI)
     c.key(1.92, rig.pose(**of(STAND, torso=(-6, 0, 3), move=(2, 6, 4), head=(2, 0, -7), jaw=6)), skip=WI).key(2.12, rig.pose(**of(STAND, torso=(1, 0, 3), move=(2, 2, 24))), skip=WI)
-    wings(c, [(0.7, (-59, 0, 7), (70, -18, 11)), (1.25, (-34, -2, -8), (52, -14, 10)), (1.62, (-6, -5, -26), (16, -8, 0)), (1.9, (2, -6, -30), (2, -14, -4)), (2.14, (-7, 0, 2), (-6, 2, 2))])
-    c.step("FL", 0.8, 1.18, FORE["L"][:2], 5, 0.42, 9, fold=14).step("FR", 1.08, 1.42, FORE["R"][:2], -5, 0.55, 10).step("BL", 1.34, 1.64, HIND["L"][:2], 5, 0.22, 8, fold=3).step("BR", 1.56, 1.84, HIND["R"][:2], -5, 0.3, 10, fold=5)
+    wings(c, [(0.62, (25, 78, -8), -4), (1.0, (20, 54, 0), -8), (1.3, (15, 22, 10), -6), (1.62, fly(24, 0), 4), (1.9, fly(32, -8), 6), (2.14, fly(11, 23), -4)])
+    c.step("FL", 0.8, 1.18, FORE["L"][:2], 5, 0.42, 9, fold=14).step("FR", 1.08, 1.42, FORE["R"][:2], -5, 0.55, 10).step("BL", 1.34, 1.64, HIND["L"][:2], 5, 0.22, 8, fold=3).step("BR", 1.0, 1.3, (16, -84), -8, **LOW).step("BR", 1.58, 1.86, HIND["R"][:2], -5, 0.3, 10, fold=5)
     c.blink(0.62, 1.7).hit(1.93, 0.1, 1.2)
     return breath(c, 2.4, 0.4)
 
 
+DOWN_AT = 1.6  # засыпание по часам игры (Battle.Timeline.FallAsleep): к этому мигу лежит и глаза закрыты
+
+
 def doze(rig):
-    """Засыпание: зевнул, вытянул передние лапы, опустил перед, за ним зад, сложил крылья на спину, голова сама склонилась к лапам."""
+    """Засыпание: вздохнул с приоткрытой пастью, вытянул передние лапы, опустил перед, за ним зад, голова склонилась к лапам. К 1,6 с лежит, глаза
+    закрыты; дальше — хвостик клипа 0,8 с поверх начала сна: крылья доскладываются на спину, хвост ложится по звеньям."""
     S, Z = rig.pose(**STAND), rig.pose(**SLEEP)
-    c = Clip(rig, "fall_asleep", "Засыпает", 2.4, S, Z)
-    WI = ("wi", "wt")
-    c.key(0.34, rig.pose(**of(STAND, torso=(-7, 0, 3), move=(2, 8, 14), neck=(-4, 0, -2), head=(-10, 0, -6), jaw=26, lid=0.15, brow=(-6, 0))), skip=WI)
-    c.key(0.84, rig.pose(**of(STAND, torso=(13, 3, 2), move=(4, -10, 70), pel=(-10, 0, 0), neck=(12, 0, 0), head=(-6, 0, 0), jaw=6, lid=0.45, brow=(-6, 0), fore=SLEEP["fore"])), skip=WI)
-    c.key(1.28, rig.pose(**of(SLEEP, torso=(6, -2, 1), move=(-4, -2, 128), neck=(18, 0, 2), head=(-6, 0, 4), jaw=3, lid=0.35)), skip=WI).key(1.5, rig.pose(**of(SLEEP, torso=(4, 0, 0), move=(0, 0, 137), neck=(24, 0, 3), head=(-8, 2, 6), jaw=3, lid=0.3)), skip=WI)
-    c.key(2.0, rig.pose(**of(SLEEP, torso=(6, 0, 0), move=(0, 0, 139), neck=(47, 0, 3), head=(-15, 6, 6))), skip=WI)
-    wings(c, [(0.3, (0, -4, -14), (0, -4, 0)), (0.72, (-14, -3, -14), (28, -10, 6)), (1.12, (-36, -2, -6), (58, -16, 10)), (1.62, (-59, 0, 7), (70, -18, 11)), (1.86, (-61, 0, 7), (71, -18, 11))])
+    c = Clip(rig, "fall_asleep", "Засыпает", DOWN_AT + 0.8, S, Z)
+    late = ("wi", "wt", "t1", "t2", "t3", "ts")
+    c.key(0.24, rig.pose(**of(STAND, torso=(-6, 0, 3), move=(2, 6, 16), neck=(-3, 0, -2), head=(-9, 0, -6), jaw=20, lid=0.35, brow=(-6, 0))), skip=late)
+    c.key(0.62, rig.pose(**of(STAND, torso=(12, 3, 2), move=(4, -12, 78), pel=(-8, 0, 0), neck=(12, 0, 0), head=(-6, 0, 0), jaw=7, lid=0.45, brow=(-6, 0), fore=SLEEP["fore"])), skip=late)
+    c.key(1.0, rig.pose(**of(SLEEP, torso=(6, -2, 1), move=(-4, -2, 128), neck=(20, 0, 2), head=(-6, 0, 4), jaw=3, lid=0.3)), skip=late)
+    c.key(1.18, rig.pose(**of(SLEEP, torso=(4, 0, 0), move=(0, 0, 137), neck=(28, 0, 3), head=(-9, 2, 6), jaw=3, lid=0.2)), skip=late)
+    c.key(1.46, rig.pose(**of(SLEEP, neck=(45, 0, 3), head=(-16, 6, 6))), skip=late).key(1.6, Z, skip=late, wave=0)
+    wings(c, [(0.22, fly(23, 8), 4), (0.62, (10, 10, 12), 0), (1.05, (17, 42, 0), -4), (1.6, (25, 74, -9), -4), (2.0, (26, 81, -8), 0)])
+    # хвост: пока садится — чуть приподнят, потом звено за звеном укладывается вокруг бока
+    drag = rig.pose(**of(STAND, tail=((14, 0, 2), (14, 0, 8), (14, 0, 8), (12, 0, 4))))
+    for n, ch in enumerate(late[2:]):
+        c.key(0.6 + 0.05 * n, {ch: drag[ch]}, wave=0).key(1.4 + 0.14 * n, {ch: Z[ch]}, wave=0)
     f, h = SLEEP["fore"], SLEEP["hind"]
-    c.step("FL", 0.28, 0.6, f["L"][:2], 3, 0.6, 16).step("FR", 0.5, 0.84, f["R"][:2], -10, 0.6, 16).step("BL", 0.48, 0.88, h["L"][:2], 8, **LOW).step("BR", 0.72, 1.06, h["R"][:2], -8, **LOW)
-    c.hit(1.3, 0.08, 1.4)
-    return breath(c, 2.4, 0.5)
+    c.step("FL", 0.2, 0.54, f["L"][:2], 3, 0.6, 16).step("FR", 0.38, 0.74, f["R"][:2], -10, 0.6, 16).step("BL", 0.28, 0.62, h["L"][:2], 8, **LOW).step("BR", 0.56, 0.92, h["R"][:2], -8, **LOW)
+    c.hit(1.02, 0.08, 1.4)
+    return breath(c, 2.4, 0.4)
 
 
 # ── дела в стойке
@@ -305,7 +314,7 @@ def yawn(rig):
     S = rig.pose(**STAND)
     c = Clip(rig, "idle_yawn", "Зевнул", 3.4, S)
     c.key(0.45, rig.pose(**of(STAND, torso=(1, 0, 2), move=(0, 0, 22), neck=(9, 0, -2), head=(4, 0, -4), jaw=6, lid=0.55, brow=(-5, 0))))
-    Y = of(STAND, torso=(-9, 2, 3), move=(2, 18, 14), pel=(7, 0, -2), neck=(-3, 0, -2), head=(-18, 3, -3), jaw=50, lid=0.0, brow=(-9, -2), ear=22, wing=(-6, -4, -24), tip=(6, -10, 0), tail=((18, 0, 6), (24, 0, 10), (26, 0, 8), (16, 0, 0)))
+    Y = of(STAND, torso=(-9, 2, 3), move=(2, 18, 14), pel=(7, 0, -2), neck=(3, 0, -2), head=(-26, 3, -3), jaw=47, lid=0.0, brow=(-9, -2), ear=22, wing=fly(25, 3), tip=6, tail=((18, 0, 6), (24, 0, 10), (26, 0, 8), (16, 0, 0)))
     c.key(1.25, rig.pose(**Y)).key(1.85, rig.pose(**of(Y, torso=(-10, -2, 1), neck=(-4, 0, 2), head=(-20, -4, 3), jaw=53)))
     c.key(2.3, rig.pose(**of(STAND, torso=(3, 0, 2), move=(0, -4, 24), neck=(7, 0, 0), head=(2, 0, -4), jaw=5, lid=0.3, brow=(-5, 0))))
     c.key(2.85, rig.pose(**of(STAND, lid=0.75, jaw=2)))
@@ -320,9 +329,9 @@ def stretch(rig):
     c = Clip(rig, "idle_stretch", "Потянулся", 4.4, S)
     c.key(0.4, rig.pose(**of(STAND, torso=(0, 0, 2), move=(0, 14, 24), neck=(6, 0, -2), lid=0.7)))
     fore = {"L": (10, -128, 0, (0, 0, 6), (0.6, 0.8, 0.2)), "R": (12, -114, 0, (0, 0, -6), (-0.6, 0.8, 0.2))}
-    P = of(STAND, torso=(25, 0, 0), move=(0, 14, 78), pel=(-3, 0, 0), neck=(-6, 0, 0), head=(-11, 0, 0), jaw=16, lid=0.2, brow=(-7, 0), ear=16, fore=fore, wing=(-20, -4, -20), tip=(-10, -12, -6), tail=((34, 0, 0), (30, 0, 4), (26, 0, 6), (14, 0, 0)))
+    P = of(STAND, torso=(25, 0, 0), move=(0, 14, 78), pel=(-3, 0, 0), neck=(-6, 0, 0), head=(-11, 0, 0), jaw=16, lid=0.2, brow=(-7, 0), ear=16, fore=fore, wing=fly(12, 8, -6), tip=-6, tail=((34, 0, 0), (30, 0, 4), (26, 0, 6), (14, 0, 0)))
     c.key(1.45, rig.pose(**P)).key(1.95, rig.pose(**of(P, torso=(28, 3, 2), move=(2, 24, 86), pel=(-2, -2, 0), head=(-16, 3, 4), jaw=22))).key(2.5, rig.pose(**of(P, torso=(27, -3, -2), move=(-2, 20, 84), head=(-14, -3, -4), jaw=10)))
-    c.key(3.1, rig.pose(**of(STAND, torso=(4, 0, 0), move=(0, -16, 40), neck=(6, 0, 0), head=(-4, 0, -2), jaw=3, lid=0.6, wing=(-6, 0, -10)))).key(3.6, rig.pose(**of(STAND, torso=(-6, 0, 3), move=(2, 6, 8), jaw=4)))
+    c.key(3.1, rig.pose(**of(STAND, torso=(4, 0, 0), move=(0, -16, 40), neck=(6, 0, 0), head=(-4, 0, -2), jaw=3, lid=0.6, wing=fly(17, 14)))).key(3.6, rig.pose(**of(STAND, torso=(-6, 0, 3), move=(2, 6, 8), jaw=4)))
     c.step("FL", 0.4, 0.8, fore["L"][:2], 6, 0.7, 20).step("FR", 0.72, 1.12, fore["R"][:2], -6, 0.7, 20).step("FL", 2.7, 3.08, FORE["L"][:2], 5, 0.7, 14).step("FR", 2.98, 3.36, FORE["R"][:2], -5, 0.7, 14)
     c.blink(3.3)
     return breath(c, 2.2, 0.6)
@@ -332,12 +341,12 @@ def ruffle(rig):
     """Встряхнул крыльями: раскрыл во всю ширь, тело прокрутилось волной от плеч к тазу, крылья трижды хлопнули и улеглись."""
     S = rig.pose(**STAND)
     c = Clip(rig, "idle_wings", "Встряхнул крыльями", 3.0, S)
-    c.key(0.35, rig.pose(**of(STAND, torso=(4, 0, 3), move=(2, 0, 30), neck=(8, 0, -2), wing=(-14, 3, 10), tip=(-6, 2, 4), lid=0.7)))
-    O = of(STAND, torso=(-4, 0, 2), move=(2, 2, 14), neck=(4, 0, -2), head=(3, 0, -5), jaw=3, lid=0.35, ear=10, wing=(0, -6, -40), tip=(6, -20, -6))
-    c.key(0.85, rig.pose(**O)).key(1.75, rig.pose(**of(O, wing=(-4, -5, -34)))).key(2.35, rig.pose(**of(STAND, move=(2, 2, 24), wing=(-8, 0, -2), tip=(-3, 0, 0))))
+    c.key(0.35, rig.pose(**of(STAND, torso=(4, 0, 3), move=(2, 0, 30), neck=(8, 0, -2), wing=fly(-4, 32), lid=0.7)))
+    O = of(STAND, torso=(-4, 0, 2), move=(2, 2, 14), neck=(4, 0, -2), head=(3, 0, -5), jaw=3, lid=0.35, ear=10, wing=fly(33, -15), tip=6)
+    c.key(0.85, rig.pose(**O)).key(1.75, rig.pose(**of(O, wing=fly(26, -10)))).key(2.35, rig.pose(**of(STAND, move=(2, 2, 24), wing=fly(8, 22))))
     k = lambda t: bump(t, 0.75, 2.0, 0.3)  # noqa: E731
     w = lambda t, late=0.0: math.sin(TAU * 2.0 * (t - 0.8 - late))  # noqa: E731
-    c.both("wi", lambda t, s: (4 * w(t, 0.02) * k(t), 0, -s * 13 * w(t) * k(t))).both("wt", lambda t, s: (7 * w(t, 0.12) * k(t), -s * 9 * w(t, 0.1) * k(t), 0))
+    c.both("wi", lambda t, s: (4 * w(t, 0.02) * k(t), 7 * s * w(t, 0.04) * k(t), -s * 8 * w(t) * k(t))).both("wt", lambda t, s: (7 * w(t, 0.12) * k(t), -s * 9 * w(t, 0.1) * k(t), 0))
     c.add("head", lambda t: (0, 4 * w(t) * k(t), 9 * w(t) * k(t))).add("neck", lambda t: (0, 2 * w(t, 0.02) * k(t), 5 * w(t, 0.03) * k(t))).add("chest", lambda t: (0, -2 * w(t, 0.08) * k(t), 5 * w(t, 0.08) * k(t))).add("pel", lambda t: (0, 3 * w(t, 0.16) * k(t), 5 * w(t, 0.16) * k(t)))
     c.blink(2.3)
     return breath(c, 3.0, 0.5)

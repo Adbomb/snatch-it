@@ -35,6 +35,22 @@ for _t in SIDES:
     CHANNELS |= {"ear" + _t: 2, "wi" + _t: 3, "wt" + _t: 3, "sh" + _t: 3, "hk" + _t: 1}
 for _l in LEGS:
     CHANNELS |= {"ft" + _l: 3, "fr" + _l: 3, "kn" + _l: 3}
+HINGE = unit(np.array([0.70754, -0.31212, 0.63401]))  # ось веера левого крыла: конец крыла ходит только вокруг неё (sphinx2_wing.HINGE)
+FLEX = (-2.5, 4.5, 0.35)  # крыло — одно целое: верх только пружинит вместе с низом, середина ± размах, градусы, и доля от позы (шире — кажется, что крыльев два)
+
+
+def spread(q, s):
+    """Поворот конца крыла из позы: число — градусы вокруг оси запястья; тройка — как у всех частей. От обоих останется лёгкий прогиб, FLEX. s — сторона."""
+    return rot(q[0], q[1] * s, q[2] * s) if isinstance(q, (tuple, list)) else about(HINGE * np.array([s, 1.0, 1.0]), s * q)
+
+
+def fly(rise, back, lean=0.0):
+    """Крыло целиком, поза для wing: rise — раскрыто и поднято в своей плоскости; back — отведено назад вдоль тела (0 — почти вбок, 22 — стойка): кость впереди, перья сзади,
+    меньше −25 нельзя — крыло посмотрит вперёд; lean — наклон вперёд. Градусы."""
+    m = rot(lean, 0, back) @ about(HINGE, rise)  # rot = RY(z)·RZ(−y)·RX(x), здесь — обратно в углы
+    return math.degrees(math.atan2(-m[1, 2], m[1, 1])), -math.degrees(math.asin(m[1, 0])), math.degrees(math.atan2(-m[2, 0], m[0, 0]))
+
+
 HUNG = ("WingL", "WingR", "WingTipL", "WingTipR", *TAIL, "NemesL", "NemesR", "Pendant")
 
 
@@ -195,7 +211,7 @@ class Sphinx:
         for i, t in enumerate(SIDES):
             s = SIGN[t]
             w, q = (wing if t == "L" or wingR is None else wingR), (tip if t == "L" or tipR is None else tipR)
-            c["wi" + t], c["wt" + t] = log(rot(w[0], w[1] * s, w[2] * s)), log(rot(q[0], q[1] * s, q[2] * s))
+            c["wi" + t], c["wt" + t] = log(rot(w[0], w[1] * s, w[2] * s)), log(spread(q, s))
             c["ear" + t], c["sh" + t] = [0.0, ear[i]], np.array((sh or {}).get(t, (0, 0, 0)), float) * self.k
             f = (fore or {}).get(t, (0, 0, 0, (0, 0, 0)))
             c["ftF" + t], r = self.spot("F" + t, *f[:3]), f[3]
@@ -237,22 +253,26 @@ class Sphinx:
             j[up], j[low] = (top, ru), (top + ru @ (self.pivot[low] - self.pivot[up]), rl)
             a, y, r = c["frF" + t]
             j[end] = (j[low][0] + rl @ (self.pivot[end] - self.pivot[low]), rot(a, r, y))
-            # задняя: бедро и голень ведут скакательный сустав, плюсна и лапа ставятся сами
-            up, low, end, paw = "BUpper" + t, "BLower" + t, "BHock" + t, "BPaw" + t
-            p, m = j["Pelvis"]
-            top = p + m @ (self.pivot[up] - self.pivot["Pelvis"])
-            a, y, r = c["frB" + t]
-            heel = RY(0.6 * y) @ RX(float(c["hk" + t][0]) + self.heel(t, top, c["ftB" + t], a))
-            wide = np.array([0.55 * s * smooth((self.pivot[up][1] - top[1]) / self.k / 60), 0, 0])  # таз низко — колени в стороны, мимо лап
-            ru, rl, self.stretch["B" + t] = self.two(m, top, c["ftB" + t] + heel @ self.hock[t], c["knB" + t] + wide, up)
-            j[up], j[low] = (top, ru), (top + ru @ (self.pivot[low] - self.pivot[up]), rl)
-            j[end] = (j[low][0] + rl @ (self.pivot[end] - self.pivot[low]), heel)
-            j[paw] = (j[end][0] - heel @ self.hock[t], rot(a, r, y))
+            self.hind(j, c, t)
         return j
 
+    def hind(self, j, c, t):
+        """Задняя нога t в кадр j: бедро и голень ведут скакательный сустав, плюсна и лапа ставятся сами."""
+        s, up, low, end, paw = SIGN[t], "BUpper" + t, "BLower" + t, "BHock" + t, "BPaw" + t
+        p, m = j["Pelvis"]
+        top = p + m @ (self.pivot[up] - self.pivot["Pelvis"])
+        a, y, r = c["frB" + t]
+        heel = RY(0.6 * y) @ RX(float(c["hk" + t][0]) + self.heel(t, top, c["ftB" + t], a))
+        wide = np.array([0.55 * s * smooth((self.pivot[up][1] - top[1]) / self.k / 60), 0, 0])  # таз низко — колени в стороны, мимо лап
+        ru, rl, self.stretch["B" + t] = self.two(m, top, c["ftB" + t] + heel @ self.hock[t], c["knB" + t] + wide, up)
+        j[up], j[low] = (top, ru), (top + ru @ (self.pivot[low] - self.pivot[up]), rl)
+        j[end] = (j[low][0] + rl @ (self.pivot[end] - self.pivot[low]), heel)
+        j[paw] = (j[end][0] - heel @ self.hock[t], rot(a, r, y))
+
     # ── висящее
-    def hang(self, js, v, free=1.0, stiff=1.0):
-        """Крылья, хвост, концы платка и подвеска по всем кадрам js (60 к/с); v — каналы. free — насколько вольно они качаются, stiff — во сколько раз туже хвост (и меньше его проскок)."""
+    def hang(self, js, v, free=1.0, stiff=1.0, aside_of=None):
+        """Крылья, хвост, концы платка и подвеска по всем кадрам js (60 к/с); v — каналы. free — насколько вольно они качаются, stiff — во сколько раз туже хвост (и меньше его проскок),
+        aside_of(кадры, сторона, что) — отвести крыло от лап и тела, конец платка от груди (sphinx_relax)."""
         n, step = len(js), np.full(len(js), 1.0 / FPS)
 
         def pull(pts, soft=2.0):
@@ -278,8 +298,14 @@ class Sphinx:
                 goal = [j[up][1] @ (RX(-aside[i]) if up == "Torso" else np.eye(3)) @ exp(v[ch][i]) for i, j in enumerate(js)]
                 acc = pull([j[up][0] + j[up][1] @ off for j in js])
                 place(name, follow(goal, step, freq, damp, limit * free, acc, unit(mid), gain * free, 0.75))
-                for j in js:
-                    self.clear(j, name, 0.1)
+                if aside_of and up == "Torso":
+                    aside_of(js, t, "wing")
+                if up == "Torso":
+                    for j in js:
+                        self.clear(j, name, 0.1)
+                else:
+                    self.fan(js, t)
+            self.lift(js, t)
         # хвост: звено за звеном
         for name, ch, freq, damp, limit, gain in zip(TAIL, ("t1", "t2", "t3", "ts"), (2.1, 1.8, 1.6, 1.5), (0.5, 0.42, 0.38, 0.36), (22, 30, 34, 34), (2.0, 3.0, 4.0, 5.0)):
             up = self.parent[name]
@@ -319,6 +345,8 @@ class Sphinx:
                 w = j["Torso"][1]
                 turn[i] = w @ RX(-lift[i]) @ w.T @ turn[i]
             place(name, turn)
+            if aside_of:
+                aside_of(js, t, "cloth")
         # подвеска: отвесно, но не в грудь
         goal, off = [], self.pivot["Pendant"] - self.pivot["Torso"]
         for i, j in enumerate(js):
@@ -331,6 +359,38 @@ class Sphinx:
             turn[i] = about(w @ np.array([1.0, 0, 0]), -max(pitch_of(w.T @ turn[i]) - 1.0, 0.0)) @ turn[i]
         place("Pendant", turn)
         return js
+
+    def fan(self, js, t):
+        """Крыло раскрывается целиком от плеча; верх лишь пружинит на несколько градусов вокруг оси запястья — перья верха и низа не расходятся и не режут друг друга."""
+        name, up, axis = "WingTip" + t, "Wing" + t, HINGE * np.array([SIGN[t], 1.0, 1.0])
+        mid, most, share = FLEX
+        for j in js:
+            q = quat(j[up][1].T @ j[name][1])
+            a = SIGN[t] * math.degrees(2 * math.atan2(float(np.dot(q[:3], axis)), float(q[3])))
+            a = mid + most * math.tanh((share * ((a + 180) % 360 - 180) + 0.5) / most)
+            j[name] = (j[name][0], j[up][1] @ about(axis, SIGN[t] * a))
+
+    def lift(self, js, t, gap=0.06):
+        """Перья в земле (грудь наклонилась или вдохнула): крыло целиком приподнимается от плеча, плавно."""
+        name, tip = "Wing" + t, "WingTip" + t
+
+        def raised(j, a):
+            (p, m), (q, n), x = j[name], j[tip], j["Torso"][1] @ np.array([1.0, 0, 0])
+            r = about(x, a)
+            return {name: (p, r @ m), tip: (p + r @ (q - p), r @ n)}
+
+        need = np.zeros(len(js))
+        for i, j in enumerate(js):
+            if self.low(j, tip) < gap:
+                lo, hi = 0.0, 40.0
+                for _ in range(10):
+                    mid = (lo + hi) / 2
+                    lo, hi = (mid, hi) if self.low(raised(j, mid), tip) < gap else (lo, mid)
+                need[i] = hi
+        if need.max() > 0:
+            need = even(need, 15, 5.0)
+            for j, a in zip(js, need):
+                j.update(raised(j, a))
 
     def clear(self, j, name, gap=0.03):
         """Висящее не уходит под землю: ложится на неё."""

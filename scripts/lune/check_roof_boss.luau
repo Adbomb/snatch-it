@@ -1,7 +1,9 @@
 --!nocheck
 -- Проверка босса на крыше музея Б (D101 шаг 6, D112 п. 5–6) без Roblox Studio (Lune): масштаб целиком — рост не выше
 -- Height (25, у музея ×3 — 75), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
--- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Источники — Shared/RoofBossRules, Config/MuseumSet.
+-- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Fit (D142): без crown — ровно
+-- прежний результат (рост по стойке, ширина и глубина по Room), с crown — рост по макушке, а рюкзак выше неё.
+-- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -81,8 +83,99 @@ end
 
 for _, bad in { Vector3.new(0, 5, 5), Vector3.new(5, -1, 5), Vector3.new(5, 5, 0 / 0), Vector3.new(math.huge, 5, 5) } do
 	check(Rules.Scale(bad) == 0, ("мусор %s → 0"):format(tostring(bad)))
+	check(Rules.Fit(bad) == 0, ("Fit: мусор %s → 0"):format(tostring(bad)))
 end
 check(Rules.Scale(nil) == 0, "nil → 0")
+
+-- Fit: рост — по стойке или по макушке, ширина и глубина — по стойке или по месту на все позы
+local function restOf(rig: any): any
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, info in rig.Parts do
+		lo = lo:Min(info.pivot + info.center - info.size / 2)
+		hi = hi:Max(info.pivot + info.center + info.size / 2)
+	end
+	return hi - lo
+end
+local Dog = Env.Require("ReplicatedStorage.Shared.Config.Boss1Dog2Rig")
+local Brute = Env.Require("ReplicatedStorage.Shared.Config.Boss2Brute2Rig")
+local rooms = {
+	{ "без места", nil },
+	{ "место пса", Dog.Room.Max - Dog.Room.Min },
+	{ "место Барахольщика", Brute.Room.Max - Brute.Room.Min },
+}
+local fits = table.clone(cases)
+table.insert(fits, { "пёс", restOf(Dog) })
+table.insert(fits, { "Барахольщик", restOf(Brute) })
+for _, case in fits do
+	local name, rest = case[1], case[2]
+	for _, place in rooms do
+		local title, room = ("%s, %s"):format(name, place[1]), place[2]
+		local own = room or rest
+		-- прежнее правило слово в слово (до третьего параметра): Scale от роста стойки и места
+		local before = Rules.Scale(Vector3.new(own.X, rest.Y, own.Z))
+		check(
+			Rules.Fit(rest, room) == before and Rules.Fit(rest, room, nil) == before and before > 0,
+			("%s: Fit без crown — прежние %.4f"):format(title, before)
+		)
+		check(
+			Rules.Fit(rest, room, rest.Y) == before,
+			title .. ": crown = рост стойки — то же самое"
+		)
+		for _, share in { 0.9, 0.6, 0.3 } do
+			local crown = rest.Y * share
+			local k = Rules.Fit(rest, room, crown)
+			local tall, wide, deep = crown * k, own.X * k, own.Z * k
+			check(
+				k >= before
+					and tall <= B.Height + EPS
+					and wide <= B.MaxWidth + EPS
+					and deep <= B.MaxDepth + EPS
+					and (
+						math.abs(tall - B.Height) < EPS
+						or math.abs(wide - B.MaxWidth) < EPS
+						or math.abs(deep - B.MaxDepth) < EPS
+					),
+				("%s, макушка %.0f %%: рост по ней %.2f — ровно %g либо упор в ширину %.1f или глубину %.1f"):format(
+					title,
+					share * 100,
+					tall,
+					B.Height,
+					wide,
+					deep
+				)
+			)
+		end
+		for _, bad in { 0, 0 / 0, -1, math.huge, -math.huge } do
+			check(Rules.Fit(rest, room, bad) == 0, ("%s: crown %s → 0"):format(title, tostring(bad)))
+		end
+	end
+end
+check(Dog.Crown == nil, "у пса Crown нет — на крыше он прежнего роста")
+-- высокому с запасом по ширине и глубине рост по макушке — ровно предел
+local slim = Rules.Fit(Vector3.new(6, 20, 8), nil, 16)
+check(
+	math.abs(slim * 16 - B.Height) < EPS,
+	("высокий с рюкзаком: макушка ровно %.2f"):format(slim * 16)
+)
+do
+	local rest, room = restOf(Brute), Brute.Room.Max - Brute.Room.Min
+	local k = Rules.Fit(rest, room, Brute.Crown)
+	check(
+		k > 0
+			and Brute.Crown * k <= B.Height + EPS
+			and room.X * k <= B.MaxWidth + EPS
+			and room.Z * k <= B.MaxDepth + EPS,
+		("Барахольщик: макушка %.2f из %g, с рюкзаком %.2f; ширина %.1f из %g, глубина %.1f из %g"):format(
+			Brute.Crown * k,
+			B.Height,
+			rest.Y * k,
+			room.X * k,
+			B.MaxWidth,
+			room.Z * k,
+			B.MaxDepth
+		)
+	)
+end
 
 print(
 	if failed == 0

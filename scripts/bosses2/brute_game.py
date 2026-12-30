@@ -29,6 +29,7 @@ SKIP = ("roar",)  # в игре рычать негде: у победы сво�
 ROOF = ("sleep_idle", "wake", "combat_idle", "victory", "fall_asleep", *DEEDS)  # что он делает на крыше
 # в показе поимки суставы босса качаются на 5–19° (CaptureFx.Joints) — этим нельзя: веки лягут на щёки, рюкзак пройдёт сквозь спину
 STILL = ("BrowL", "BrowR", "Lids", "PadL", "PadR", "Sack", "SkirtF", "SkirtB", "Fingers", "GearArm", "GearSack", "Hook")
+TEETH = {"GearArm": 40}  # 9 зубьев (brute2_armr.big_gear)
 DOUBLE = ("Pelvis", "SkirtB", "ArmLowerR")  # лучи по 25 позам: в щели видна изнанка только у них (до 0.1 % кадра)
 HEAD = ("Neck", "Head", "Jaw", "BrowL", "BrowR", "Lids")
 GEAR = 24.0  # большая шестерня рюкзака, градусов в секунду
@@ -81,8 +82,8 @@ def main():
         f"-- Скелет {TITLE} для Motor6D: части, точки вращения, габариты, позы и клипы.",
         f"-- Сгенерировано {HERE} — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка",
         "-- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;",
-        "-- HeadParts — вздрагивают при ударе поверх выпада; Spin — крутится само: ось, градусов в секунду; Still — в показе поимки не качаются (World/CaptureFx); DoubleSided —",
-        "-- части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея, Crown — рост",
+        "-- HeadParts — вздрагивают при ударе поверх выпада; Spin — крутится само: ось, градусов в секунду; Still — в показе поимки не качаются (World/CaptureFx);",
+        "-- Teeth — шестерня: градусов между зубьями, дело гаснет до ближайшего зуба (Shared/BossClips); DoubleSided — части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея, Crown — рост",
         f"-- по макушке в стойке: рюкзак выше головы (Config/RoofBossRules). Зависит только от Config/{NAME}Clips.",
         "",
         "return {",
@@ -107,6 +108,7 @@ def main():
         f"\tAttackDefault = {lua_str(ATTACK['bite'])},",
         "\tHeadParts = { " + ", ".join(lua_str(n) for n in HEAD) + " },",
         f"\tSpin = {{ GearSack = {{ Axis = {vec(rig.gear_sack)}, Speed = {num(GEAR, 2)} }} }},",
+        "\tTeeth = { " + ", ".join(f"{n} = {v}" for n, v in TEETH.items()) + " },",
         "\tStill = { " + ", ".join(lua_str(n) for n in STILL) + " },",
         "\tDoubleSided = { " + ", ".join(f"{n} = true" for n in DOUBLE) + " },",
         f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},",
