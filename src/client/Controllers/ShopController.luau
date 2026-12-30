@@ -12,6 +12,7 @@
 -- Адаптивно, как «Инвентарь»: размер окна — по экрану (ниже кнопок Roblox), на телефоне масштаб не меньше PhoneScale,
 -- кнопки на касание не ниже MinTouch px; в Studio экран подменяют атрибуты игрока DevViewport и DevTouch. Низкое окно
 -- (телефон) — в карточке фигурка слева, текст и «Купить» справа; высокое — фигурка сверху.
+-- Включён магазин за Robux (StoreRules.On, D143) — кнопка «Shop» открывает его окно (StoreController), это окно — нет.
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/NumberFormat, Shared/CatchRules,
 -- Shared/ThrowRules, Remotes, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudIcons, UI/ShopOdds,
 -- World/LovibumModel.
@@ -29,6 +30,7 @@ local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local StoreRules = require(Shared:WaitForChild("StoreRules"))
 local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -37,6 +39,7 @@ local Client = script.Parent.Parent
 local HudIcons = require(Client:WaitForChild("UI"):WaitForChild("HudIcons"))
 local MenuHud = require(Client:WaitForChild("UI"):WaitForChild("MenuHud"))
 local ShopOdds = require(Client:WaitForChild("UI"):WaitForChild("ShopOdds"))
+local StoreController = require(script.Parent:WaitForChild("StoreController"))
 local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumModel"))
 
 local T = UITokens.Shop
@@ -348,7 +351,7 @@ local function build()
 	cardsRow.Parent = corps
 	local sold = {}
 	for _, kind in Catch.Kinds do
-		if not CatchRules.IsFree(kind) then
+		if Catch.KindPrice[kind] then -- Omega (D143) за монеты не продаётся
 			table.insert(sold, kind)
 		end
 	end
@@ -409,6 +412,10 @@ end
 -- Открыть магазин (кнопка HUD) — всегда на карточках. Во время поимки и обучения — нельзя (сервер всё равно откажет в
 -- покупке).
 function ShopController.Open()
+	if StoreRules.On() then
+		StoreController.Open()
+		return
+	end
 	if player:GetAttribute("Catching") then
 		return
 	end
@@ -425,6 +432,10 @@ function ShopController.Open()
 end
 
 local function toggle()
+	if StoreRules.On() then
+		StoreController.Toggle()
+		return
+	end
 	if isOpen() then
 		menu.Close()
 	else

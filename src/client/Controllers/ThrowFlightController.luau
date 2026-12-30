@@ -6,7 +6,7 @@
 -- откат; время — от вылета по часам сервера), поэтому плавно, без рывков сети; поза руками вперёд с Ловибумом в ладонях
 -- (World/FlightPose), белый след и ник над игроком; на ударе — пыль у ног и присед, Ловибум остаётся в ладонях ещё REST
 -- секунд после отката (D128). Свой полёт показывает Controllers/ThrowController.
--- Зависит от LovibumModel, FlightPose, CannonShot, CaptureVfx, Shared/FlightPath, Config/GameConfig, Config/LovibumRigs, Config/UITokens, Remotes.
+-- Зависит от LovibumModel, FlightPose, CannonShot, CaptureVfx, Shared/FlightPath, Config/GameConfig, Config/UITokens, Remotes.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -17,7 +17,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local UITokens = require(Config:WaitForChild("UITokens"))
-local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local FlightPath = require(Shared:WaitForChild("FlightPath"))
 
@@ -91,7 +90,7 @@ local function fire(payload: any)
 end
 
 -- След и ник — на невидимой детали, которая идёт за летящим.
-local function carrierFor(name: string, parent: Instance): BasePart
+local function carrierFor(name: string, parent: Instance, vip: boolean): BasePart
 	local carrier = Instance.new("Part")
 	carrier.Name = "Carrier"
 	carrier.Transparency = 1
@@ -109,7 +108,7 @@ local function carrierFor(name: string, parent: Instance): BasePart
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Lifetime = 0.4
 	trail.LightEmission = 1
-	trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	trail.Color = if vip then UITokens.Store.Vip.Trail else ColorSequence.new(Color3.new(1, 1, 1))
 	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 	trail.Parent = carrier
 	local board = Instance.new("BillboardGui")
@@ -135,7 +134,7 @@ end
 
 local function begin(payload: any)
 	local c = payload.cannon
-	if #flights >= MAX or not LovibumRigs.Types[payload.kind] or type(c) ~= "table" then
+	if #flights >= MAX or not LovibumModel.Types[payload.kind] or type(c) ~= "table" then
 		return
 	end
 	if
@@ -163,7 +162,7 @@ local function begin(payload: any)
 		root = root,
 		pose = FlightPose.Start(character),
 		model = model,
-		carrier = carrierFor(tostring(payload.name or ""), model),
+		carrier = carrierFor(tostring(payload.name or ""), model, payload.vip == true),
 		kind = payload.kind,
 		plan = plan,
 		stand = c.stand,
@@ -199,7 +198,7 @@ local function step(dt: number)
 		f.t = FlightPath.CatchUp(f.t, now - f.at, dt)
 		local t = f.t
 		local plan = f.plan
-		local rig = LovibumRigs.Types[f.kind]
+		local rig = LovibumModel.Types[f.kind]
 		local half = rig.Size.Y / 2
 		if t >= plan.total + REST or not f.root.Parent then
 			finish(f)

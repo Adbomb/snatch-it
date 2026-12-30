@@ -49,7 +49,10 @@ start("RaidSignController") -- D126: знак над чужим музеем в 
 start("ItemLabelController")
 start("PvpController")
 start("DefenseController")
+start("SnareFxController") -- D143: пузырь и танец пойманного вора
+start("VipController") -- D143: золотое имя и [VIP] в чате
 start("ThiefMarkerController") -- D112: метка над вором у хозяина
+start("StoreController") -- D143: магазин за Robux
 start("ShopController") -- D55: магазин Ловибумов
 start("MuseumUpgradeController") -- D56: улучшение музея
 start("CreatureController") -- D55: живые существа

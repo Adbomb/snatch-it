@@ -8,7 +8,7 @@
 -- исход подставляется из CatchEffect. Время — общее время сервера (release, arrival): у всех одинаково, опоздавший
 -- видит середину. Свет — один PointLight и только на время полёта и захвата (слабые телефоны). Звуки —
 -- GameConfig.Sounds.Lovibum (пока пусто). Модели — World/LovibumModel (Part-версия).
--- Зависит от Remotes, Config/GameConfig, Config/Items, Config/LovibumRigs, Util/SoundBus.
+-- Зависит от Remotes, Config/GameConfig, Config/Items, World/LovibumModel, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,7 +18,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Items = require(Config:WaitForChild("Items"))
-local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local LovibumModel = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("LovibumModel"))
 local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
@@ -76,7 +75,7 @@ local function play(name: string, at: Vector3)
 end
 
 local function glowColor(kind: string): Color3
-	local rig = LovibumRigs.Types[kind]
+	local rig = LovibumModel.Types[kind]
 	return Color3.fromHex(rig and rig.Glow or "8AFFF2")
 end
 
@@ -191,7 +190,7 @@ local function throwFx(payload: any): Fx?
 	local release, arrival = payload.release, payload.arrival
 	if
 		type(kind) ~= "string"
-		or not LovibumRigs.Types[kind]
+		or not LovibumModel.Types[kind]
 		or type(release) ~= "number"
 		or type(arrival) ~= "number"
 		or typeof(payload.aim) ~= "Vector3"

@@ -154,7 +154,11 @@ function ThrowHud.SumText(shot: any, kind: string): string
 	end
 	add("Throw.SumShot", shot.press)
 	if shot.turbo ~= 0 then
-		add("Throw.SumTurbo", shot.turbo)
+		if kind == "Omega" then -- D143: метры прибавил не Турбо
+			out ..= " + " .. Loc.Text(Loc.Msg("Throw.SumOmega", shot.turbo))
+		else
+			add("Throw.SumTurbo", shot.turbo)
+		end
 	end
 	add("Throw.SumWind", shot.wind)
 	return out .. " = " .. total

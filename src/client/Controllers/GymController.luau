@@ -21,10 +21,14 @@ local Loc = require(Shared:WaitForChild("Loc"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
+local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudIcons"))
+local StoreController = require(script.Parent:WaitForChild("StoreController"))
+local StoreRules = require(Shared:WaitForChild("StoreRules"))
+local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
 local StudUI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
@@ -213,7 +217,52 @@ end
 
 -- Статистика HUD v3 слева внизу (ТЗ владельца 2026-11-17): сила и монеты — иконка (наклон Stud-UI) и число с
 -- объёмной тенью, без рамок и подписей. Доход в секунду — в стандартном списке игроков Roblox (leaderstats).
--- Касания не перехватывает (под ним на телефоне — джойстик).
+-- Касания не перехватывает (под ним на телефоне — джойстик), кроме «+» у монет.
+
+-- «+» рядом с монетами (D143): открывает магазин на разделе Coins. Видимый кружок меньше зоны касания (не меньше
+-- UITokens.Store.Plus.Touch px экрана). Нет его, пока магазин закрыт (обучение) и пока в разделе нечего продать.
+-- Возвращает, как поставить кнопку: x — правый край числа монет, scale — масштаб столбика.
+local function buildPlus(row: Frame): (x: number, scale: number) -> ()
+	local P = UITokens.Store.Plus
+	local button = Instance.new("TextButton")
+	button.Name = "Plus"
+	button.Text = ""
+	button.AutoButtonColor = false
+	button.BackgroundTransparency = 1
+	button.AnchorPoint = Vector2.new(0.5, 0.5)
+	button.Parent = row
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.AnchorPoint = Vector2.new(0.5, 0.5)
+	face.Position = UDim2.fromScale(0.5, 0.5)
+	face.Size = UDim2.fromOffset(P.Size, P.Size)
+	face.BackgroundColor3 = Color3.new(1, 1, 1)
+	face.Parent = button
+	local green = UITokens.Store.Button.Robux
+	StudUI.Gradient(face, ColorSequence.new(green[1], green[3]))
+	StudUI.Corner(face, P.Size / 4)
+	StudUI.Stroke(face, UITokens.Store.Ink, UITokens.Store.Border)
+	local sign = StudUI.Text(face, "", { TextSize = P.Text, Stroke = UITokens.Store.Ink, Thickness = 2 })
+	Loc.Raw(sign, "+")
+	Motion.BindButton(button, UITokens.Store.Button.Hover, nil, function()
+		StoreController.Open("coins")
+	end)
+	local function refresh()
+		local sold = false
+		for _, key in { "Handful", "Bag", "Chest", "Boost" } do
+			sold = sold or StoreRules.Visible(key)
+		end
+		button.Visible = sold and player:GetAttribute("GuideStep") == GuideRules.Done
+	end
+	player:GetAttributeChangedSignal("GuideStep"):Connect(refresh)
+	refresh()
+	return function(x: number, scale: number)
+		local touch = math.max(P.Size, P.Touch / math.max(scale, 0.01))
+		button.Size = UDim2.fromOffset(touch, touch)
+		button.Position = UDim2.new(0, x + P.Gap + P.Size / 2, 0.5, 0)
+	end
+end
+
 local function buildHud()
 	local cfg = UITokens.StatsHud
 	local gui = StudUI.ScreenGui("GymHud", 3, { Menu = false })
@@ -276,6 +325,14 @@ local function buildHud()
 	end
 	local strength, strengthShadow = row("Strength", 1)
 	local coins, coinsShadow = row("Coins", 2)
+	local placePlus = buildPlus(coins.Parent :: Frame)
+	local function movePlus()
+		local k = math.max(scale.Scale, 0.01)
+		placePlus(widest + cfg.TextGap + coins.AbsoluteSize.X / k, k)
+	end
+	coins:GetPropertyChangedSignal("AbsoluteSize"):Connect(movePlus)
+	scale:GetPropertyChangedSignal("Scale"):Connect(movePlus)
+	movePlus()
 	local function set(label: TextLabel, shadow: TextLabel, text: string)
 		label.Text = text
 		shadow.Text = text

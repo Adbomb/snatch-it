@@ -1028,7 +1028,7 @@ local function lovibumGrid()
 	local catch = GameConfig.Catch
 	local kinds, total = {}, 0
 	for _, kind in catch.Kinds do
-		if not CatchRules.IsFree(kind) then
+		if not CatchRules.IsFree(kind) and CatchRules.Shown(lovibums, kind) then
 			table.insert(kinds, kind)
 			total += CatchRules.Stock(lovibums, kind)
 		end

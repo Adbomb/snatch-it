@@ -90,6 +90,7 @@ local function build(plot: Model, anchor: Attachment)
 	stroke.Thickness = 2.5
 	stroke.Parent = name
 
+	local watched: Player? = nil -- за чьим VIP следим
 	local function refresh()
 		local userId = plot:GetAttribute("OwnerUserId")
 		local owned = type(userId) == "number" and userId ~= 0
@@ -100,6 +101,14 @@ local function build(plot: Model, anchor: Attachment)
 			local robot = plot:GetAttribute("Neighbor") == true
 			local owner = tostring(plot:GetAttribute("OwnerName") or "")
 			badge.Visible = robot
+			local tenant = if robot then nil else Players:GetPlayerByUserId(userId)
+			local vip = tenant ~= nil and tenant:GetAttribute("VIP") == true -- D143: золотая табличка
+			ring.BackgroundColor3 = if vip then UITokens.Store.Vip.Gold else CFG.Ring
+			name.TextColor3 = if vip then UITokens.Store.Vip.Gold else Color3.new(1, 1, 1)
+			if tenant and tenant ~= watched then
+				watched = tenant
+				tenant:GetAttributeChangedSignal("VIP"):Connect(refresh)
+			end
 			photo.BackgroundColor3 = if robot then CFG.Robot else CFG.PhotoBack
 			-- только у настоящего игрока: по номеру робота пришло бы фото чужого человека
 			image.Image = if not robot and userId > 0

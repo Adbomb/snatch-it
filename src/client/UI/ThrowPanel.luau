@@ -1,5 +1,6 @@
 -- Панель у пушки (D121): «Power 430 m» — сколько даёт сила (ThrowRules.PowerMetres), рекорд (атрибут ThrowRecord, нет
--- рекорда — не видно) и три кнопки вида Ловибума: Boom ∞, Turbo N, Mega N. Вида нет в запасе — кнопка серая и не
+-- рекорда — не видно) и кнопки вида Ловибума: Boom ∞, Turbo N, Mega N, а Omega N (D143) — только пока она есть. Вида нет
+-- в запасе — кнопка серая и не
 -- выбирается: нажатие — OnEmpty (строка «No Turbo or Mega yet…», а если другой вид есть — «No Mega yet…», D127). Выбор
 -- помнится между выстрелами, пока запас есть; кончился — на панели сразу Бум, а серверу уходит прежний вид: он сам
 -- заряжает Бум и пишет игроку строку «No Turbo left — using Boom».
@@ -144,6 +145,7 @@ local function render()
 	for kind, pill in pills do
 		local count = CatchRules.Stock(lovibums, kind)
 		local has, on = count > 0, kind == selected
+		pill.frame.Visible = CatchRules.Shown(lovibums, kind)
 		-- D105: имя вида — на языке игрока, число приклеено
 		Loc.Raw(pill.label, Loc.Tr(Catch.Names[kind]) .. " " .. (if count == math.huge then "∞" else tostring(count)))
 		pill.label.TextColor3 = if has then WHITE else P.OffText
@@ -234,7 +236,7 @@ function ThrowPanel.Show(what: Mode?)
 	end
 end
 
--- Запас Ловибумов { Turbo?, Mega? } с сервера.
+-- Запас Ловибумов { Turbo?, Mega?, Omega? } с сервера.
 function ThrowPanel.SetStock(stock: any)
 	lovibums = stock
 	render()

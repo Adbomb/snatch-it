@@ -7,6 +7,7 @@
 -- где Neon не светится, кристалл читается как самоцвет в стекле, а не как голубой пластик). Когти, основа и металл —
 -- без изменений. Свет ядра — один PointLight и только по запросу (SetLight: полёт и поимка), на слабых телефонах не
 -- включается без нужды.
+-- Omega (D143) — детали Меги в других цветах (RECOLOUR): малиновая оболочка, золотой кристалл.
 -- Зависит от Config/LovibumRigs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,7 +31,35 @@ type Built = {
 
 local built: { [Model]: Built } = setmetatable({}, { __mode = "k" }) :: any
 
-LovibumModel.Kinds = LovibumRigs.Order
+-- Omega: цвет детали Меги → цвет Омеги; остальные детали — как у Меги.
+local RECOLOUR = {
+	["7A2FE0"] = "E3175A", -- когти: малиновая оболочка
+	["6A1FC0"] = "9C0D40", -- основание
+	["D45CFF"] = "FFC62B", -- кристалл: золото
+	["3FE0FF"] = "FFFFFF", -- камни пояска: белые, как звезда на рисунке
+	["FF3B7F"] = "FFFFFF",
+}
+local OMEGA_GLOW = "FFE48A"
+
+local function recoloured(source: any): any
+	local rig = table.clone(source)
+	rig.Glow = OMEGA_GLOW
+	rig.Parts = {}
+	for i, spec in source.Parts do
+		local part = table.clone(spec)
+		part.color = RECOLOUR[spec.color] or spec.color
+		rig.Parts[i] = part
+	end
+	return rig
+end
+
+-- Данные видов (Config/LovibumRigs и Omega): Size, Center, Glow, Parts.
+LovibumModel.Types = table.clone(LovibumRigs.Types :: any) :: { [string]: any }
+local TYPES = LovibumModel.Types
+TYPES.Omega = recoloured(LovibumRigs.Types.Mega)
+
+LovibumModel.Kinds = table.clone(LovibumRigs.Order)
+table.insert(LovibumModel.Kinds, "Omega")
 
 -- Стекло кристалла: материал, прозрачность, отражение, доля белого в цвете оболочки; размер Neon-сердца от кристалла.
 -- SmoothPlastic, а не Glass: на кристалле размером меньше стада материал Glass почти не виден (снимки Studio, C.2),
@@ -40,13 +69,13 @@ local HEART_SCALE = 0.55
 
 -- Габариты закрытого Ловибума вида kind (Size, Center — от низа).
 function LovibumModel.Bounds(kind: string): (Vector3, Vector3)
-	local rig = LovibumRigs.Types[kind]
+	local rig = TYPES[kind]
 	return rig.Size, rig.Center
 end
 
 -- Новая модель (не в мире). Начало координат — низ по центру, лицо в +Z.
 function LovibumModel.Build(kind: string): Model
-	local rig = LovibumRigs.Types[kind]
+	local rig = TYPES[kind]
 	assert(rig, "Нет Ловибума " .. tostring(kind))
 	local model = Instance.new("Model")
 	model.Name = "Lovibum_" .. kind
@@ -213,7 +242,7 @@ function LovibumModel.SetLight(model: Model, range: number, brightness: number?)
 		end
 		local light = Instance.new("PointLight")
 		light.Name = "CoreLight"
-		light.Color = Color3.fromHex(LovibumRigs.Types[info.kind].Glow)
+		light.Color = Color3.fromHex(TYPES[info.kind].Glow)
 		light.Shadows = false
 		light.Parent = host
 		info.light = light

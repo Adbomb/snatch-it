@@ -22,6 +22,8 @@
 -- подготовку сверху — «Works for one night».
 -- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
 -- Room и событие Changed — строке цели: есть ли место ещё для одного устройства (D125 п. 2и).
+-- D143: Bubble Trap и Disco Trap — строками после остальных, пока есть запас или ловушка стоит; без «Buy» (продаёт
+-- магазин), ставятся как капкан. Запас — state.traps: мест он не занимает.
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
 -- Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens.
 
@@ -321,6 +323,33 @@ local function renderDefense(taken: number)
 	end
 end
 
+-- Ловушки за Robux: только «Place» и «Remove».
+local function renderPaid(first: number)
+	local prep = currentPhase() == "Preparation"
+	for i, kind in DefenseRules.Paid do
+		local stock, installed = (state.traps or {})[kind] or 0, state.installed[kind]
+		if stock < 1 and not installed then
+			continue
+		end
+		local where: Loc.Text = if installed then Loc.Msg("Defense.PlacedInHall") else ""
+		local frame = row(
+			first + i,
+			DefenseRules.Names[kind],
+			DefenseRules.About[kind],
+			Loc.Text(Loc.Msg("Defense.PaidOwned", stock, where))
+		)
+		if installed then
+			button(frame, "Remove", "red", -95, prep and not installed.broken, function()
+				send("Remove", kind)
+			end)
+		else
+			button(frame, "Place", "green", -95, prep and stock > 0, function()
+				startPlacing(kind)
+			end)
+		end
+	end
+end
+
 local function renderHack()
 	local sale = DefenseRules.ForSale(currentPhase())
 	local coins = player:GetAttribute("Coins") or 0
@@ -368,6 +397,7 @@ function render()
 	end
 	if tab == "Defense" then
 		renderDefense(taken)
+		renderPaid(#DefenseRules.Types)
 	else
 		renderHack()
 	end

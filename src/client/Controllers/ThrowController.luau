@@ -25,7 +25,7 @@
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, ThrowHud, ThrowPanel, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
 -- Util/Spring, Shared/ThrowRules, GameTime, NumberFormat, TextCase, StudUI/StudMotion, Config (GameConfig, Items,
--- Rarities, BossModels, UITokens, LovibumRigs), Remotes.
+-- Rarities, BossModels, UITokens), Remotes.
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -43,7 +43,6 @@ local Items = require(Config:WaitForChild("Items"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local BossModels = require(Config:WaitForChild("BossModels"))
 local UITokens = require(Config:WaitForChild("UITokens"))
-local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -776,7 +775,7 @@ local function clearFx()
 end
 
 local function glowOf(kind: string): Color3
-	local rig = LovibumRigs.Types[kind]
+	local rig = LovibumModel.Types[kind]
 	return Color3.fromHex(if rig then rig.Glow else "FFFFFF")
 end
 
@@ -807,7 +806,7 @@ end
 -- Ловибум в полёте: центр в точке at, кувырок turn вокруг центра.
 local function tumbleBall(at: Vector3, turn: CFrame, scale: number)
 	if ball then
-		local rig = LovibumRigs.Types[ballKind]
+		local rig = LovibumModel.Types[ballKind]
 		local half = (if rig then rig.Size.Y else 1.3) * scale / 2
 		LovibumModel.Place(ball, CFrame.new(at) * turn * CFrame.new(0, -half, 0), 0, scale)
 	end
@@ -1376,7 +1375,7 @@ end
 function D79.holdBall()
 	local hold = not D79.hands and pose and pose:Hold() -- после удара Ловибум ставит сцена (D79.hands)
 	if hold then
-		local rig = LovibumRigs.Types[ballKind]
+		local rig = LovibumModel.Types[ballKind]
 		placeBall(hold * CFrame.new(0, -(if rig then rig.Size.Y else 1.3) / 2, 0), 0, 1)
 	end
 end
@@ -1583,7 +1582,7 @@ function D79.decideSight(rest: Vector3, stop: Vector3, full: boolean)
 		return
 	end
 	local _, size = (monster :: Model):GetBoundingBox()
-	local rigBall = LovibumRigs.Types[ballKind]
+	local rigBall = LovibumModel.Types[ballKind]
 	local ballHalf = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale / 2
 	local body = stop + Vector3.new(0, PLATE_HEIGHT + size.Y / 2, 0)
 	local ballAt = rest + Vector3.new(0, ballHalf, 0)
@@ -1724,7 +1723,7 @@ function D79.startShot(c: any)
 	local dir = if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
 	-- D101 шаг 10: Ловибум остаётся в руках — место сцены на земле перед игроком (к монстру его повернёт бег глазами)
 	local ahead = dir * CannonShow.HoldReach
-	local rig = LovibumRigs.Types[ballKind]
+	local rig = LovibumModel.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
 	D79.landAt = c.rest -- земля под игроком в месте покоя
 	D79.landDir = dir
@@ -1761,7 +1760,9 @@ function D79.startShot(c: any)
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Lifetime = 0.45
 	trail.LightEmission = 0.6
-	trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	trail.Color = if player:GetAttribute("VIP")
+		then UITokens.Store.Vip.Trail
+		else ColorSequence.new(Color3.new(1, 1, 1))
 	trail.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.7),
 		NumberSequenceKeypoint.new(0.25, 0.45),
@@ -1959,7 +1960,7 @@ function D79.ballLift(rest: Vector3, scale: number): Vector3
 	if not hold then
 		return Vector3.zero
 	end
-	local rig = LovibumRigs.Types[ballKind]
+	local rig = LovibumModel.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * scale / 2
 	return hold.Position - Vector3.new(0, half, 0) - rest
 end
@@ -2511,7 +2512,7 @@ function D79.beginArrive(s: any, tier: any): boolean
 	local brake = tier.ArriveBrake or A.Brake
 	local runTime = if tier.ArriveTime then tier.ArriveTime - brake else tier.ArriveSteps / D79.Eyes.Steps
 	local cadence = tier.ArriveSteps / runTime / D79.Eyes.Steps -- темп шагов относительно бега глазами
-	local rigBall = LovibumRigs.Types[ballKind]
+	local rigBall = LovibumModel.Types[ballKind]
 	local ballHalf = (if rigBall then math.max(rigBall.Size.X, rigBall.Size.Z) else 1.3) * Show.LovibumScale / 2
 	local halfLength = monsterInfo.width * monsterInfo.base / 2
 	-- плита этажа выскочит под ним (радиус — как makePlate): ни монстр, ни плита не заходят на Ловибум
@@ -2656,7 +2657,7 @@ function STEPS.Pov(dt: number, s: any)
 		D79.view = D79.CapturePov.Begin(model :: Model, rig)
 		D79.view.OnStep = D79.Grade.Footstep -- пульс краёв в такт шагам
 		local _, size = (model :: Model):GetBoundingBox()
-		local rigBall = LovibumRigs.Types[ballKind]
+		local rigBall = LovibumModel.Types[ballKind]
 		local ballHeight = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale
 		-- скорость — по росту (Speed при росте Show.MonsterHeight); бег кончается, когда Ловибум — EndShare кадра
 		local speed = D79.Eyes.Speed * size.Y / Show.MonsterHeight
@@ -2970,7 +2971,7 @@ end
 
 -- Точка «внутри» Ловибума: туда влетает существо и оттуда бьёт луч.
 local function coreOf(rest: Vector3): Vector3
-	local rig = LovibumRigs.Types[ballKind]
+	local rig = LovibumModel.Types[ballKind]
 	return rest
 		+ Vector3.new(0, (if rig then rig.Size.Y else 1.3) * Show.LovibumScale * 0.55, 0)
 		+ D79.ballLift(rest, Show.LovibumScale)
@@ -3344,7 +3345,7 @@ function STEPS.Capture(dt: number, s: any)
 	end
 	beamTo(s, s.beam, beamWidth, beamAlpha)
 	if s.glow then -- мягкое свечение Ловибума: ярче, пока тянет
-		local rig = LovibumRigs.Types[ballKind]
+		local rig = LovibumModel.Types[ballKind]
 		local h = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale
 		s.glow:Set(s.core, h * VfxConfig.Glow.Ball, if s.popped then 0.4 else 0.8)
 	end
@@ -3526,7 +3527,7 @@ function D79.beginStorm(s: any): boolean
 		return false
 	end
 	local rest = s.rest
-	local rig = LovibumRigs.Types[ballKind]
+	local rig = LovibumModel.Types[ballKind]
 	local now = {
 		name = "Boss",
 		storm = true,
@@ -4096,7 +4097,7 @@ function STEPS.Boss(dt: number, s: any)
 	end
 	D79.Grade.Mood(dim, flicker, bossGlow)
 	-- Ловибум: открыт, пока тянет; отброшен при срыве; трещины светятся
-	local rig = LovibumRigs.Types[ballKind]
+	local rig = LovibumModel.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
 	local hop = if s.popped then math.abs(math.sin(math.min(1, (t - s.poppedAt) / 0.35) * math.pi)) * 0.6 else 0
 	local scale = Show.LovibumScale * (1 + 0.06 * glow)

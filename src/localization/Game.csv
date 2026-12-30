@@ -671,3 +671,110 @@ RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУ
 Throw.NoKind,No {1} yet — buy some in the Shop,,,{1}: пока нет — купи в «Магазине»
 Defense.LockpickOpens,Opens: {1},,,Подходит: {1}
 ,Boss is waiting: land in zones 1–4,,,Босс ждёт: приземлись в зоне 1–4
+,Bubble Trap,,,Ловушка-пузырь
+,Disco Trap,,,Диско-ловушка
+,A thief floats in a bubble for 5 s,,,Вор 5 с парит в пузыре
+,A thief has to dance for 5 s,,,Вор 5 с танцует
+Defense.PaidOwned,In stock: {1}{2},,,В запасе: {1}{2}
+,Omega,,,Омега
+Throw.SumOmega,Omega {1},,,Омега {1}
+,This isn't for sale yet,,,Этого пока нет в продаже
+,You already have this,,,Это у тебя уже есть
+,You already have a bigger one,,,У тебя уже есть множитель больше
+Store.BuyFirst,Get ×{1} first,,,Сначала возьми ×{1}
+,Not available in your region. Boom is free and catches the same monsters,,,В твоём регионе недоступно. Бум бесплатный и ловит тех же монстров
+,This deal is over,,,Этот набор уже закончился
+,No room — use some first,,,Нет места — сначала потрать часть
+,You already have hours of it,,,У тебя и так много часов усиления
+,No product id yet: use the DevStore command,,,Номера товара ещё нет: команда DevStore
+Store.Section,- {1} -,,,- {1} -
+,Offers,,,Акции
+,Booms,,,Бумы
+,Traps,,,Ловушки
+,Passes,,,Навсегда
+,Coins,,,Монеты
+,NEW!,,,НОВОЕ!
+,Special Offer,,,Особое предложение
+,Packs,,,Наборы
+,STRENGTH POWER-UP,,,УСИЛЕНИЕ СИЛЫ
+,FOREVER!,,,НАВСЕГДА!
+,Owned,,,Куплено
+,See price,,,Цена
+,Not available,,,Недоступно
+,STARTER PACK,,,НАБОР НОВИЧКА
+,ONCE PER PLAYER!,,,ОДИН РАЗ!
+,"Coins, traps and boost",,,"Монеты, ловушки и усиление"
+Store.OneByOne,One by one {1},,,По одному {1}
+,WEEKEND DEAL,,,НАБОР ВЫХОДНЫХ
+,NEXT DEAL: FRIDAY,,,СНОВА В ПЯТНИЦУ
+Store.EndsHours,ENDS IN {1}D {2}H,,,ЕЩЁ {1}Д {2}Ч
+Store.EndsMinutes,ENDS IN {1} MIN,,,ЕЩЁ {1} МИН
+,Coin Chest + Bag,,,Сундук монет + мешок
+,Both traps + Bag,,,Обе ловушки + мешок
+,2 Money Parties + Bag,,,2 денежных праздника + мешок
+,MONEY PARTY,,,ДЕНЕЖНЫЙ ПРАЗДНИК
+,FOR EVERYONE!,,,ДЛЯ ВСЕХ!
+,×2 Money for the whole server,,,×2 деньги всем на сервере
+Store.Minutes,{1} min,,,{1} мин
+Store.MetresHave,+{1} m · have {2},,,+{1} м · есть {2}
+Store.RollsHave,Best of {1} rolls · {2},,,Лучший из {1} · {2}
+Store.OmegaTitle,OMEGA ×{1},,,ОМЕГА ×{1}
+Store.BestOf,BEST OF {1} ROLLS!,,,ЛУЧШИЙ ИЗ {1}!
+Store.PlusMetres,+{1} m,,,+{1} м
+Store.Rolls,{1} rolls,,,{1} розыгр.
+,Flies further and keeps the rarest,,,Летит дальше и берёт самого редкого
+,BIG CRATE,,,БОЛЬШОЙ ЯЩИК
+Store.CrateSlogan,{1} CATCHABOOMS!,,,{1} ЛОВИБУМОВ!
+Store.PlusTurbo,+{1} Turbo,,,+{1} Турбо
+Store.PlusMega,+{1} Mega,,,+{1} Мега
+,A trap is used up only when it catches a thief,,,"Ловушка тратится, только когда поймает вора"
+,×2 MONEY,,,×2 ДЕНЬГИ
+,Your museum earns twice as much,,,Музей приносит вдвое больше
+,Gold name and trail,,,Золотые имя и след
+,Fast Hatch,,,Быстрый вылуп
+,Hatch twice as fast,,,Вылупление вдвое быстрее
+,Handful,,,Горсть
+,Bag,,,Мешок
+,MONEY BOOST,,,УСИЛЕНИЕ ДЕНЕГ
+,30 MINUTES!,,,30 МИНУТ!
+Store.BoostLeft,{1} MIN LEFT,,,ОСТАЛОСЬ {1} МИН
+,Time runs only while you play,,,"Время идёт, только пока играешь"
+,You got,,,Получено
+Store.Forever,{1} is yours forever,,,{1} — твоё навсегда
+Store.Delivered,{1} delivered,,,{1}: получено
+Store.PartyAll,{1} started a Money Party! ×2 Money for everyone for {2} min,,,{1} устраивает денежный праздник! ×2 деньги всем на {2} мин
+Store.TimesStrength,×{1} Strength,,,×{1} сила
+,×2 Strength,,,×2 сила
+,×4 Strength,,,×4 сила
+,×8 Strength,,,×8 сила
+,×16 Strength,,,×16 сила
+,×2 Money,,,×2 деньги
+,Big Crate,,,Большой ящик
+,Money Boost,,,Усиление денег
+,Starter Pack,,,Набор новичка
+,Money Party,,,Денежный праздник
+,Weekend Deal,,,Набор выходных
+StoreOdds.Head,{1}: best of {2} rolls. Luck now ×{3},,,{1}: лучший из {2}. Удача сейчас ×{3}
+StoreOdds.HeadOne,{1}: one roll. Luck now ×{2},,,{1}: один розыгрыш. Удача сейчас ×{2}
+StoreOdds.Depth,Lands: {1},,,Падение: {1}
+,Start,,,начало
+,Middle,,,середина
+,End,,,конец
+,Moon Night: on,,,Лунная ночь: да
+,Moon Night: off,,,Лунная ночь: нет
+StoreOdds.Past,Past the end: {1} m,,,За концом: {1} м
+,Monster,,,Монстр
+,Total,,,Всего
+,All monsters,,,Все монстры
+,"Boss, extra roll of the same shot",,,Босс — отдельный розыгрыш того же выстрела
+StoreOdds.Boss,Boss {1},,,Босс {1}
+StoreOdds.NoBoss,No boss {1},,,Без босса {1}
+StoreOdds.Meter,"Your boss meter in this biome: {1}. Every shot without the boss adds {2}. When it reaches 100%, the boss is certain.",,,Твой счётчик босса в этом биоме: {1}. Каждый выстрел без босса прибавляет {2}. Дойдёт до 100% — босс точно.
+,What changes your odds,,,Что меняет шансы
+StoreOdds.RuleDepth,Deeper in a zone: luck grows from ×1 at its start to ×{1} at its end. Later zones of a biome are luckier — see the table for each zone.,,,Глубже в зоне: удача растёт от ×1 в начале до ×{1} в конце. Дальние зоны биома удачливее — таблица своя у каждой зоны.
+StoreOdds.RuleMoon,Moon Night: luck ×{1}.,,,Лунная ночь: удача ×{1}.
+StoreOdds.RulePast,"Farther than {1} m: +{2}% luck for every {3} m, up to {4} m.",,,"Дальше {1} м: +{2}% удачи за каждые {3} м, до {4} м."
+StoreOdds.RuleRolls,"Turbo: +{1} m, {2} roll. Mega: best of {3} rolls. Omega: +{4} m and the best of {5} rolls.",,,"Турбо: +{1} м, розыгрыш {2}. Мега: лучший из {3}. Омега: +{4} м и лучший из {5}."
+,Boom is free and catches the same monsters,,,Бум бесплатный и ловит тех же монстров
+,Probabilities are rounded; total of displayed individual probabilities may not equal 100%.,,,Вероятности округлены; сумма показанных отдельных вероятностей может не равняться 100%.
+,VIP,,,VIP
