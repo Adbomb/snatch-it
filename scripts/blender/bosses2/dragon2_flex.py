@@ -20,7 +20,7 @@ from boss_parts2 import KIT, S, V  # noqa: E402
 
 from z4_stump_boss import cycles  # noqa: E402  (до dragon2_forms: чужой модуль ставит свой масштаб)
 
-from dragon2_forms import GRAD, KP, RIG  # noqa: E402
+from dragon2_forms import GRAD, KP, RIG, SIZE  # noqa: E402,F401
 from dragon2_paint import EMIT, GLOW, after, colors, note  # noqa: E402,F401
 
 ONLY = os.environ.get("DRAGON_ONLY", "main,wing,arms,legs,tail").split(",")
