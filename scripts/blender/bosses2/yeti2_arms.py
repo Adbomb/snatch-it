@@ -124,8 +124,8 @@ def claw(a, root, d, tip, w, s, back):
     """Ледяной коготь — изогнутый клык: корень сидит в пальце, сужается от самого корня, дуга выгнута наружу."""
     r, t, d, b = Vector(root), Vector(tip), Vector(d).normalized(), Vector(back)
     k = (t - r).length
-    curve = [r.lerp(t, f) + (d * g + b * h) * k for f, g, h in ((0, 0, 0), (0.26, 0.12, 0.05), (0.52, 0.15, 0.07), (0.77, 0.095, 0.045), (1, 0, 0))]
-    horn(a, "ice", [tuple(q) for q in curve], (w, w * 0.8, w * 0.54, w * 0.27, 0), 5, s, 0.25, (w, w * 0.78, w * 0.52, w * 0.26, 0), side=back, claw=True)
+    curve = [r.lerp(t, f) + (d * g + b * h) * k for f, g, h in ((0, 0, 0), (0.26, 0.09, 0.03), (0.52, 0.09, 0.035), (0.77, 0.04, 0.015), (1, 0, 0))]
+    horn(a, "ice", [tuple(q) for q in curve], (w, w * 0.76, w * 0.48, w * 0.22, 0), 5, s, 0.25, (w, w * 0.74, w * 0.46, w * 0.21, 0), side=back, claw=True)
 
 
 def bar(a, p, q, w, h, s, side, dark=0.2, k0=1.0, k1=0.97):
