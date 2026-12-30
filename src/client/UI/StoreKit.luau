@@ -971,7 +971,7 @@ function StoreKit.Ladder(
 				banner,
 				nil,
 				x + stepW + G.Gap - 2,
-				G.Top + stepH / 2 - L.Arrow.Y,
+				G.Top + stepH / 2 - L.Arrow.Y * (1 + L.ArrowUp),
 				L.Arrow.X + 4,
 				2 * L.Arrow.Y,
 				{ Name = "Arrow", Text = L.Arrow.Y, Stroke = 1.25, Z = 5 }

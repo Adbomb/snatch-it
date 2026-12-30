@@ -183,7 +183,8 @@ return {
 		Title = { Height = 50, Text = 20 }, -- две строки
 		Slogan = 15,
 		Steps = { X = 140, Right = 7, Top = 8, Bottom = 9, Gap = 2 },
-		Arrow = Vector2.new(9, 14),
+		Arrow = Vector2.new(9, 18), -- место между карточками и кегль знака «▶» (ширина 0.6, высота 0.48 кегля)
+		ArrowUp = 0.12, -- доля кегля: «▶» в Montserrat ниже середины строки
 		Radius = 8,
 		Icon = 62,
 		Mult = { Text = 25, Up = 19, Height = 29, Stroke = 2.5 },
