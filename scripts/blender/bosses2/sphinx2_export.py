@@ -9,7 +9,7 @@
 Один шаг в Blender: bash tools/blend.sh sphinx2_export.py <папка кадров> <шаг>
   model — собрать модель в кэш <папка кадров>/sphinx2_full.blend (обновляется, когда новее модули sphinx2) напечатать площади частей и найти грани, видные только с изнанки (turn.json);
   draft — 36 частей без карт, в цветах красок: Boss4Sphinx2_draft.blend и .rig.json в BOSS2_TMP — считать движения, пока идёт запекание;
-  <карта> — запечь одну карту; join — собрать 36 частей, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
+  <карта> — запечь одну карту (и сразу lift — краски светлее для игры, без Blender: SPHINX_LIFT или LIFT); join — собрать 36 частей, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
   sheet — лист «до и после запекания» (Pillow, без Blender).
 Окружение: BOSS2_TMP — папка промежуточных .blend; BAKE_SS — сглаживание (4); SAMPLES — проходы кадров pair (64).
 Пишет assets/textures/art/Boss4Sphinx2/Boss4Sphinx2_<Карта>_{color,normal,glow}.png, assets/models/Boss4Sphinx2.{fbx,rig.json},
@@ -38,6 +38,7 @@ HIDDEN_UV = 0.45  # граням, которых в покое почти не �
 # краска (или приставка) → во сколько раз крупнее в карте: глазам больше, спрятанному камню меньше
 KEY_UV = {"eye": 1.3, "neck": 0.7, "stoneD": 0.6, "seam": 0.6, "hollow": 0.6, "mouth": 0.7, "tongue": 0.8, "groove": 0.8, "goldD": 0.8}
 PART_UV = {"Jaw": 1.15, "BrowL": 1.3, "BrowR": 1.3, "EyelidL": 0.9, "EyelidR": 0.9}  # часть → то же
+LIFT = 1.0  # во сколько раз тёмные краски карт светлее, чем запеклось: подобрать на примерке в зоне 4 до загрузки (у Барахольщика вышло 1,2)
 CRISP = 0.7  # сила резкости готовой карты цвета
 GLOW_TOP = 2.0  # белое в карте свечения — такая сила света в кадре (EMIT самой горячей краски)
 LOOK = {"Roughness": 0.74, "Specular IOR Level": 0.09}  # среднее между камнем (0,92 / 0,04) и золотом (0,55 / 0,18) из sphinx2_paint
@@ -49,6 +50,22 @@ def art(kind, what):
     return os.path.join(ROOT, "assets", "textures", "art", NAME, f"{NAME}_{kind}_{what}.png")
 
 
+def lift(kind, power=None, to=None):
+    """Краски светлее для игры: тёмные — почти в LIFT раз, белое на месте, оттенок и сочность те же; светящееся не трогает.
+    Из <BOSS2_TMP>/<NAME>_<Карта>_raw.png (как запеклось) — в карту игры (или в файл to), сколько ни повторяй."""
+    import numpy as np
+    from PIL import Image
+
+    power = power or float(os.environ.get("SPHINX_LIFT", LIFT))
+    raw = np.asarray(Image.open(os.path.join(TMP, f"{NAME}_{kind}_raw.png")).convert("RGB"), float) / 255
+    fire = np.asarray(Image.open(art(kind, "glow")).convert("L"), float)[..., None] / 255
+    top = np.maximum(raw.max(2, keepdims=True), 1e-4)
+    more = (1 - (1 - top) ** power) / top
+    img = raw * (1 + (more - 1) * (1 - np.clip(fire * 8, 0, 1)))
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(to or art(kind, "color"))
+    print("SPHINX_LIFT", kind, power, f"медиана {np.median(raw.max(2)) * 255:.0f} → {np.median(img.max(2)) * 255:.0f}")
+
+
 def outside(out, steps):
     """Обычный Python: шаги по одному через общую очередь Blender."""
     os.makedirs(out, exist_ok=True)
@@ -56,6 +73,9 @@ def outside(out, steps):
         t = time.time()
         if step == "sheet":
             sheet(out)
+        elif step == "lift":
+            for kind in MAPS:
+                lift(kind)
         else:
             env = {**os.environ, "BLEND_TIMEOUT": os.environ.get("BLEND_TIMEOUT", "840")}
             with open(os.path.join(out, f"{step}.log"), "w", encoding="utf-8") as log:
@@ -66,6 +86,8 @@ def outside(out, steps):
             print("\n".join(q for q in lines if q.startswith("SPHINX_")), flush=True)
             if code or not any(q.startswith("SPHINX_STEP_OK") for q in lines):
                 sys.exit("\n".join([f"шаг {step} не прошёл, код {code}", *lines[-25:]]))
+            if step in MAPS:
+                lift(step)
         print(f"== {step}: {time.time() - t:.0f} с", flush=True)
 
 
@@ -454,7 +476,7 @@ def bake(out, kind, ss):
     Q.cycles(bpy.context.scene)
     os.makedirs(os.path.dirname(art(kind, "color")), exist_ok=True)
     color, normal = (burn(S, obj, list(me.materials), what, ss) for what in ("color", "normal"))
-    S._save_png(art(kind, "color"), crisp(S.to_srgb(color), CRISP))
+    S._save_png(os.path.join(TMP, f"{NAME}_{kind}_raw.png"), crisp(S.to_srgb(color), CRISP))  # в карту игры — lift
     S._save_png(art(kind, "normal"), normal)
     t3 = time.time()
     me.calc_loop_triangles()
