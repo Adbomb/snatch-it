@@ -3,7 +3,7 @@
 -- Height (25, у музея ×3 — 75), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
 -- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Fit (D142): без crown — ровно
 -- прежний результат (рост по стойке, ширина и глубина по Room), с crown — рост по макушке, а рюкзак выше неё.
--- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss4Sphinx2Rig.
+-- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss3RatKing2Rig (с Top), Config/Boss4Sphinx2Rig.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -98,16 +98,19 @@ local function restOf(rig: any): any
 end
 local Dog = Env.Require("ReplicatedStorage.Shared.Config.Boss1Dog2Rig")
 local Brute = Env.Require("ReplicatedStorage.Shared.Config.Boss2Brute2Rig")
+local King = Env.Require("ReplicatedStorage.Shared.Config.Boss3RatKing2Rig")
 local Sphinx = Env.Require("ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig")
 local rooms = {
 	{ "без места", nil },
 	{ "место пса", Dog.Room.Max - Dog.Room.Min },
 	{ "место Барахольщика", Brute.Room.Max - Brute.Room.Min },
+	{ "место короля", King.Room.Max - King.Room.Min },
 	{ "место Сфинкса", Sphinx.Room.Max - Sphinx.Room.Min },
 }
 local fits = table.clone(cases)
 table.insert(fits, { "пёс", restOf(Dog) })
 table.insert(fits, { "Барахольщик", restOf(Brute) })
+table.insert(fits, { "король", restOf(King) })
 table.insert(fits, { "Сфинкс", restOf(Sphinx) })
 for _, case in fits do
 	local name, rest = case[1], case[2]
@@ -150,6 +153,21 @@ for _, case in fits do
 		end
 		for _, bad in { 0, 0 / 0, -1, math.huge, -math.huge } do
 			check(Rules.Fit(rest, room, bad) == 0, ("%s: crown %s → 0"):format(title, tostring(bad)))
+			check(Rules.Fit(rest, room, rest.Y, bad) == 0, ("%s: top %s → 0"):format(title, tostring(bad)))
+		end
+		-- top (D142 п. 18): ниже макушки ничего не меняет, выше — не выше предела
+		for _, share in { 0.9, 0.6 } do
+			local crown = rest.Y * share
+			local k = Rules.Fit(rest, room, crown)
+			check(
+				Rules.Fit(rest, room, crown, crown * 0.9) == k,
+				title .. ": top ниже макушки что-то меняет"
+			)
+			local own2 = Rules.Fit(rest, room, crown, rest.Y)
+			check(
+				own2 <= k and own2 == math.min(k, before) and rest.Y * own2 <= B.Height + EPS,
+				("%s: верх посоха %.2f из %g"):format(title, rest.Y * own2, B.Height)
+			)
 		end
 	end
 end
@@ -160,9 +178,15 @@ check(
 	math.abs(slim * 16 - B.Height) < EPS,
 	("высокий с рюкзаком: макушка ровно %.2f"):format(slim * 16)
 )
-for name, rig in { ["Барахольщик"] = Brute, ["Сфинкс"] = Sphinx } do
+for name, rig in
+	{ ["Барахольщик"] = Brute, ["Крысиный король"] = King, ["Сфинкс"] = Sphinx }
+do
 	local rest, room = restOf(rig), rig.Room.Max - rig.Room.Min
-	local k = Rules.Fit(rest, room, rig.Crown)
+	local k = Rules.Fit(rest, room, rig.Crown, rig.Top)
+	check(
+		rig.Top == nil or rig.Top * k <= B.Height + EPS,
+		("%s: верх посоха %.2f из %g"):format(name, (rig.Top or 0) * k, B.Height)
+	)
 	check(
 		k > 0 and rig.Crown * k <= B.Height + EPS and room.X * k <= B.MaxWidth + EPS and room.Z * k <= B.MaxDepth + EPS,
 		("%s: макушка %.2f из %g, со всем, что выше, %.2f; ширина %.1f из %g, глубина %.1f из %g"):format(

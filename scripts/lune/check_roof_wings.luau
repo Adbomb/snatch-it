@@ -30,6 +30,12 @@ local F = L.Size.Floor
 local FIGHTS = Env.Require(Shared .. "Config.GameConfig").Throw.Show.BossFight.Bosses
 
 local WINGED = {
+	{
+		zone = 3, -- не крылатый, но с посохом, плащом и хвостом: соседей не задевает ничем (решение владельца 2026-12-30, D142 п. 18)
+		rig = "Boss3RatKing2Rig",
+		model = "Boss3RatKing2",
+		wings = { "Scepter", "Tassels", "HandL", "ArmLowerL", "ArmLowerR", "Cape2", "CapeL", "CapeR", "Tail2", "Tail3" },
+	},
 	{ zone = 4, rig = "Boss4Sphinx2Rig", model = "Boss4Sphinx2", wings = { "WingL", "WingR", "WingTipL", "WingTipR" } },
 }
 local STEP = 0.1 -- кадры босса, секунд
@@ -130,7 +136,7 @@ local function place(rig): (any, number)
 		hi = hi:Max(info.pivot + info.center + info.size / 2)
 	end
 	local from, to = rig.Room.Min, rig.Room.Max
-	local k = RoofBossRules.Fit(hi - lo, to - from, rig.Crown)
+	local k = RoofBossRules.Fit(hi - lo, to - from, rig.Crown, rig.Top)
 	return CFrame.new(0, -F, 0) * RoofBossRules.BoxFrame((to - from) * k) * CFrame.new(-(from + to) / 2 * k), k
 end
 

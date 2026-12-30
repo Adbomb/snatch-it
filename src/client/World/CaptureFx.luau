@@ -111,11 +111,13 @@ export type Joints = {
 function CaptureFx.Joints(model: Model, itemId: string?): Joints
 	local motors: { [string]: Motor6D } = {}
 	local all: { Motor6D } = {}
+	local hold: { [Motor6D]: CFrame } = {} -- своя поза сустава в показе (атрибут Show — скелет босса, rig.Show); у прочих — покой
 	local driven: { [Instance]: boolean } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("Motor6D") then
 			motors[d.Name] = d
 			table.insert(all, d)
+			hold[d] = d:GetAttribute("Show") :: CFrame?
 			if d.Part1 then
 				driven[d.Part1] = true
 			end
@@ -214,7 +216,7 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			CreatureLife.Open(life)
 		end
 		for _, motor in all do
-			motor.Transform = CFrame.identity
+			motor.Transform = hold[motor] or CFrame.identity
 		end
 	end
 	handle.gait = gait
@@ -391,12 +393,13 @@ export type Gesture = { arms: number?, head: number?, jaw: number?, legs: number
 -- Добавка к позе (поверх Joints:Pose): поворот рук, головы и челюсти вокруг оси «вправо» самой модели, градусы.
 -- arms > 0 — руки (передние лапы) вперёд и вверх (150 — над головой); head > 0 — голова назад (смотрит вверх);
 -- jaw > 0 — пасть открыта; legs > 0 — ноги (лапы) вперёд: упирается, < 0 — назад. Суставы боссов и существ (ArmL/ArmR,
--- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
+-- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов. Сустав с атрибутом Still
+-- (скелет босса, rig.Still) жесту не отвечает: рука Крысиного короля держит посох, на 150° он прошёл бы через весь кадр.
 function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
 	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)
 	for _, d in model:GetDescendants() do
-		if d:IsA("Motor6D") and d.Part0 then
+		if d:IsA("Motor6D") and d.Part0 and not d:GetAttribute("Still") then
 			local name = d.Name
 			local angle = 0
 			if

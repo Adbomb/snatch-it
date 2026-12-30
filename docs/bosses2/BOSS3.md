@@ -37,18 +37,23 @@
 - Посох не должен закрывать морду в кадре.»
 
 ## Состояние
-Этапы 1–3 приняты (отчёты `2026-12-29_1826_krysinyj-korol-posoh-i-lico`, `2026-12-29_2041_krysinyj-korol-celikom`, `2026-12-30_1623_krysinyj-korol-dvizheniya`). **Идёт этап 4**, часть без Studio: код — только в ветке
+Этапы 1–3 приняты (отчёты `2026-12-29_1826_krysinyj-korol-posoh-i-lico`, `2026-12-29_2041_krysinyj-korol-celikom`, `2026-12-30_1623_krysinyj-korol-dvizheniya`). **Идёт этап 4: часть без Studio готова**, ждёт очереди. Код — только в ветке
 `claude/boss3-ratking-fc5ce7`, в `main` — в свою очередь. Очередь на Studio: «Донат» → **Король** → Дракон → Йети. В игре — старый король; в Roblox ничего не загружено.
 
-## План этапа 4 (образец — `BOSS4.md`; новый вид — 103, прежний король остаётся для отката)
-1. **Новые файлы:** `scripts/bosses2/ratking_game.py` → `Config/Boss3RatKing2Rig.luau`, `Config/Boss3RatKing2Clips/` (14 клипов без рыка и `roof_tap`); `ratking_ids.py` — номера после загрузки → `BossModels[103]`, `Looks/Boss103_{Head,Body,Cloth,Limbs}`;
-   `scripts/lune/check_boss3_ratking2.luau`; `Boss3RatKing2_meshids.json`, `Boss3RatKing2_maps.json`.
-2. **Правки в общих файлах, по строке-две:** `BossLooks` (`[3] = false` до конца проверок), `BossService`, `BossAnimController`, `RoofBossRules` и `RoofBossService` (необязательное поле `Top` — верх посоха, не выше 75), `CaptureFx.Gesture` (сустав из `Still` жестом не ведёт),
-   `GameConfig.MonsterLight.Bosses[103]`, `make_looks.py`, `ServerTests` (`newBossOnRoof(A, 3, …)`), `check_roof_boss`, `check_roof_camera`, `check_roof_wings`.
-3. **Крыша:** посох в стойке 19,7 стада при короне 15,5: упёрся посох в 75 — корона выйдет 59. В шаге, во сне и в стуке посох поднимается выше 19,7: перенос ниже, а для крыши — свой стук `roof_tap`, посох поднят меньше.
-4. **Второй акт:** руки в показе поднимаются на 150° вместе с посохом, он прошёл бы через весь кадр. Правая рука и посох — в `Still`: посох стоит, машет левая лапа. Закрывает ли посох морду — считается в проверке по камерам акта, потом глазами в Studio.
-5. **Загрузка (один раз, 13 файлов):** модель и 12 карт. До неё — примерка в зоне 3 и в зонах 9–12, день и гроза; темнее Blender — осветлить (`LIFT` в `ratking2_export.py`, без нового запекания).
-6. **Потом:** свои тесты → один полный прогон → честный прогон → пять королей на крышах, 60 к/с → `BossLooks[3] = true` → видео и отчёт, стоп. Боя в зоне в игре нет: сон, шаг и удары — тестом.
+## Этап 4: сделано без Studio (новый вид — 103, `BossLooks[3] = false`, прежний король остаётся для отката)
+- **Скелет и клипы:** `scripts/bosses2/ratking_game.py <кадры.json>` → `Config/Boss3RatKing2Rig.luau` и `Config/Boss3RatKing2Clips/` (15 клипов: без рыка, есть `roof_tap`). Кадры — `ratking_moves.py --show <кадры.json>`.
+- **Крыша:** новое поле скелета `Top` (верх посоха) — и он не выше 75 (`RoofBossRules.Fit(rest, room, crown, top)`). Масштаб 3,75: **корона 58,2, посох ровно 75,0** (в стойке 74,8), место 59,6 × 77,9 из 97,2 × 103,2. Ради этого в `wake` и `fall_asleep` посох переносится ниже
+  (`lift` 0,8 → 0,25), а на крыше вместо `idle_tap` — `roof_tap`, посох поднят меньше. Соседние Легендарные: ближе 16 стадов к ним не подходит ничего (`check_roof_wings`, 27 видов на 4 местах).
+- **Второй акт:** руки в показе взлетают на 150°, посох прошёл бы через весь кадр. Правая рука и посох — в `Still` (жест `CaptureFx.Gesture` его теперь слушает), машет левая лапа. Посох был вплотную к глазу, поэтому рука ещё отведена наружу на 14° — новое поле `Show` (поза только для показа).
+  Проверено лучами по настоящей сетке, 328 кадров восьми планов: брови, глаза, нос и пасть посох не закрыл ни разу; зазор не меньше 0,03 высоты кадра; левый край головы — от 0,39 ширины (подпись до 0,32); камера не ближе 4,7 стада к голове. В Studio — посмотреть глазами.
+- **Карты:** рельеф ткани (`Cloth_normal`) пустой, его не грузим: **12 файлов — модель и 11 карт** (`ratking_ids.py --files`). Изнанка — двусторонний показ у `FingersL`, `HandR`, `Pelvis`.
+- **Проверки зелёные:** `check_boss3_ratking2` (Old и X3), `check_roof_wings`, `check_roof_boss` (Old и X3), `check_roof_camera` 1/4…4/4, `check_boss1_dog2`, `check_boss2_brute2`, `check_boss4_sphinx2`, `check_boss_anim`, `check_boss4_player`, `check_boss4_clips`, `check_project`. Серверный тест крыши написан (`newBossOnRoof(A, 3, …)`), в Studio не запускался.
+
+## Этап 4: когда освободится Studio
+1. Слить `origin/main`, перегнать проверки. Примерка без загрузки: `BOSS2_TMP=… boss2_fixture.py ratking2_export <BOSS2_TMP>/ratking_fixture.json:stand,slam,bite,sleep 1024` → `scripts/studio/boss2_preview.luau`, свет `d107_zone_light.luau`; зона 3 и зоны 9–12, день и гроза; после — `--clean`.
+2. Темнее Blender — `KING_LIFT=1.2 ratking2_export.py <папка> lift` (без Blender, из `Boss3RatKing2_<Карта>_raw.png` в `BOSS2_TMP`), число — в `LIFT`. Самые тёмные — руки и ноги: медиана 74, у остальных 104–122. `GameConfig.MonsterLight.Bosses[103]` = 3 — число от Барахольщика, подобрать.
+3. Загрузка, один раз: номера → `Boss3RatKing2_meshids.json` и `Boss3RatKing2_maps.json`, `ratking_ids.py <модель> <дата>` → `BossModels[103]` и `Looks/Boss103_*`, строка в `assets/textures/art/IDS.md`.
+4. Свои тесты (`NewBoss3` на Workspace) → один полный прогон → честный прогон → пять королей на крышах, 60 к/с → `BossLooks[3] = true` (и `ON` в `check_boss3_ratking2.luau`) → видео и отчёт. Вернуть в Studio код main, написать Дракону «Studio свободна», стоп. Боя в зоне в игре нет: сон, шаг и удары — тестом.
 
 ## Движения (этап 3)
 - Файлы: `scripts/bosses2/ratking_body.py` — скелет, руки и ноги к точке, висящее; `ratking_clip.py` — позы → живой кадр; `ratking_moves.py` — 15 клипов и замеры; `ratking_film.py` — сцена ролика
