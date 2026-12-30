@@ -11,7 +11,7 @@
 -- Mega за монеты — ShopService.IsRestricted) продаются, только если Roblox ответил, что можно.
 -- Владельцу — StoreChanged (пропуска, запись магазина, регион, счётчики боссов) и StoreBought (что получено).
 -- Зависит от DataService, PerkService, ShopService, DefenseService (запас ловушек в окне защиты), Shared/StoreRules,
--- GuideRules, ThrowRules, Loc, Remotes, Config/GameConfig, Util/Notify, RateLimiter, Log.
+-- GuideRules, ThrowRules, Loc, Remotes, Config/GameConfig, Util/Notify, RateLimiter, ReceiptGate, Log.
 
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -35,6 +35,7 @@ local ShopService = require(Server.Services.ShopService)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local RateLimiter = require(Server.Util.RateLimiter)
+local ReceiptGate = require(Server.Util.ReceiptGate)
 
 local Store = StoreRules.Config
 local PROFILE_WAIT = 0.5 -- секунд между взглядами, загрузился ли профиль
@@ -45,6 +46,10 @@ local limiter = RateLimiter.new(GameConfig.RateLimits.Shop)
 local prompted: { [any]: number } = {} -- игрок → когда открыли окно покупки
 local random: { [any]: boolean } = {} -- можно ли продавать платные случайные предметы; пусто — Roblox ещё не ответил
 
+local confirming: { [any]: { [string]: boolean } } = {} -- после покупки ждём от Roblox «пропуск есть»: одно ожидание на пропуск
+
+local unchecked: { [any]: number } = {} -- сколько пропусков Roblox ещё не подтвердил; 0 — всё известно
+
 local StoreService = {}
 
 -- Игрок (или тестовый игрок) ещё на сервере.
@@ -52,8 +57,8 @@ local function here(player: any): boolean
 	return player.Parent == Players
 end
 
--- Повторять ask, пока не ответит или игрок не ушёл; паузы растут (Store.Retry). most — не больше стольких попыток.
-local function untilAnswered(player: any, what: string, most: number?, ask: () -> any): any
+-- Повторять ask, пока не ответит или игрок не ушёл; паузы растут (Store.Retry), первые steady — одинаковые.
+local function untilAnswered(player: any, what: string, steady: number, ask: () -> any): any
 	local pause, tries = Store.Retry.First, 0
 	while here(player) do
 		local ok, answer = pcall(ask)
@@ -62,11 +67,10 @@ local function untilAnswered(player: any, what: string, most: number?, ask: () -
 		end
 		tries += 1
 		Log.Debug("StoreService", ("%s, %s: ответа нет — %s"):format(player.Name, what, tostring(answer)))
-		if most and tries >= most then
-			return nil
-		end
 		task.wait(pause)
-		pause = math.min(pause * Store.Retry.Grow, Store.Retry.Most)
+		if tries >= steady then
+			pause = math.min(pause * Store.Retry.Grow, Store.Retry.Most)
+		end
 	end
 	return nil
 end
@@ -81,6 +85,7 @@ function StoreService.Sync(player: any)
 	end
 	Remotes.FireClient(Remotes.Names.StoreChanged, player, {
 		passes = table.clone(PerkService.Passes(player)),
+		checked = unchecked[player] == 0,
 		starter = record.starter,
 		boost = record.boost,
 		traps = table.clone(record.traps),
@@ -155,13 +160,14 @@ local function processReceipt(info: any): Enum.ProductPurchaseDecision
 	return receipt(player, key, info.PurchaseId)
 end
 
--- Пропуск key: спросить Roblox, есть ли он у игрока. most — попыток (после покупки ответ «нет» — ещё не дошло).
+-- Пропуск key: спросить Roblox, есть ли он у игрока. bought — только что куплен: ответ «нет» — ещё не дошло, спрашиваем
+-- снова, сначала часто (Store.Retry.Bought раз подряд с первой паузой).
 local function checkPass(player: any, key: string, bought: boolean?)
 	local id = Store.Products[key].id
 	if id == 0 then
 		return
 	end
-	local owned = untilAnswered(player, "pass " .. key, nil, function()
+	local owned = untilAnswered(player, "pass " .. key, if bought then Store.Retry.Bought else 1, function()
 		local own = MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
 		if bought and not own then
 			error("куплен, а Roblox отвечает «нет»")
@@ -190,6 +196,7 @@ local function buyer(player: any, data: any): StoreRules.Buyer
 		store = StoreRules.Normalize(data),
 		lovibums = DataService.Lovibums(player) :: any,
 		learning = GuideRules.StepOf(data) ~= GuideRules.Done,
+		checked = unchecked[player] == 0,
 		random = random[player] == true,
 		now = workspace:GetServerTimeNow(),
 	}
@@ -256,16 +263,26 @@ end
 function StoreService.OnPlayerLoaded(player: any)
 	PerkService.OnPlayerLoaded(player)
 	if typeof(player) ~= "Instance" then
+		unchecked[player] = 0
 		random[player] = true -- тестовый игрок: Roblox его не знает, регион и пропуска ставит тест
 		StoreService.Sync(player)
 		return
 	end
+	unchecked[player] = #Store.Passes
 	StoreService.Sync(player)
 	for _, key in Store.Passes do
-		task.spawn(checkPass, player, key)
+		task.spawn(function()
+			checkPass(player, key)
+			if unchecked[player] then
+				unchecked[player] -= 1
+				if unchecked[player] == 0 then
+					StoreService.Sync(player)
+				end
+			end
+		end)
 	end
 	task.spawn(function()
-		local info = untilAnswered(player, "policy", nil, function()
+		local info = untilAnswered(player, "policy", 1, function()
 			return PolicyService:GetPolicyInfoForPlayerAsync(player)
 		end)
 		if info and here(player) then
@@ -279,18 +296,27 @@ function StoreService.OnPlayerLeaving(player: any)
 	PerkService.OnPlayerLeaving(player)
 	prompted[player] = nil
 	random[player] = nil
+	confirming[player] = nil
+	unchecked[player] = nil
 end
 
 function StoreService.Init()
 	PerkService.Init()
-	MarketplaceService.ProcessReceipt = processReceipt
+	ReceiptGate.Open(processReceipt) -- сам приёмник стоит с первой строки Main
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, id, purchased)
 		if not purchased then
 			return
 		end
 		for _, key in Store.Passes do
 			if Store.Products[key].id == id and id ~= 0 and not PerkService.Passes(player)[key] then
-				checkPass(player, key, true)
+				-- сигнал клиент может подделать и слать сколько угодно: второе ожидание того же пропуска не начинаем
+				local waiting = confirming[player] or {}
+				if here(player) and not waiting[key] then
+					confirming[player] = waiting
+					waiting[key] = true
+					checkPass(player, key, true)
+					waiting[key] = nil :: any
+				end
 			end
 		end
 	end)

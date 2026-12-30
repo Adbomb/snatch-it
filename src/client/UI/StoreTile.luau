@@ -28,6 +28,7 @@ local gui: ScreenGui? = nil
 local root: Frame? = nil
 local shown = "" -- что нарисовано
 local passes: StoreRules.Passes = {}
+local checked = false -- сервер уже спросил Roblox про все пропуска: раньше плитка предложила бы купленное
 local priceOf: (string) -> number? = function(_)
 	return nil
 end
@@ -39,7 +40,7 @@ StoreTile.LAYER = "StoreTile" -- окно магазина этот слой н�
 
 local function wanted(): string?
 	local _, touch = HudLayout.Screen()
-	if touch or not StoreRules.On() or player:GetAttribute("GuideStep") ~= GuideRules.Done then
+	if touch or not checked or not StoreRules.On() or player:GetAttribute("GuideStep") ~= GuideRules.Done then
 		return nil
 	end
 	if ReplicatedStorage:GetAttribute("Phase") == "DoomNight" then
@@ -139,8 +140,8 @@ function StoreTile.Refresh()
 end
 
 -- Купленные пропуска (StoreChanged).
-function StoreTile.SetPasses(value: StoreRules.Passes)
-	passes = value
+function StoreTile.SetPasses(value: StoreRules.Passes, known: boolean)
+	passes, checked = value, known
 	StoreTile.Refresh()
 end
 

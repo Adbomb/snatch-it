@@ -203,19 +203,24 @@ local function follow(player: Player)
 	end
 end
 
--- Сработавшая ловушка: пузыри площадки лопнули, плитки погасли.
-local function trackModel(model: Instance)
-	if not model:IsA("Model") or not model.Name:match("^Defense_") then
-		return
-	end
-	model:GetAttributeChangedSignal("Used"):Connect(function()
-		for _, part in model:GetChildren() do
-			if part:IsA("BasePart") and part.Name == "Bubble" then
+-- Деталь ловушки с меткой появилась у клиента (или уже была, когда игрок вошёл): сработает ловушка — её пузыри лопнут,
+-- плитки погаснут; уже сработала — сразу.
+local function trackPart(part: Instance)
+	local model = part.Parent
+	if model and model:IsA("Model") and model.Name:match("^Defense_") and part:IsA("BasePart") then
+		local function used()
+			if model:GetAttribute("Used") and part.Name == "Bubble" then
 				part.LocalTransparencyModifier = 1
 			end
+			beat = -1
 		end
-		beat = -1
-	end)
+		local watch = model:GetAttributeChangedSignal("Used"):Connect(used)
+		part.Destroying:Once(function()
+			watch:Disconnect()
+		end)
+		used()
+	end
+	beat = -1 -- новые плитки — сразу цветные
 end
 
 function SnareFxController.Init()
@@ -224,14 +229,11 @@ function SnareFxController.Init()
 	end
 	Players.PlayerAdded:Connect(follow)
 	Players.PlayerRemoving:Connect(clear)
-	for _, tag in { "BubbleTrap", TILE } do -- у каждой ловушки есть хотя бы одна деталь с меткой
-		CollectionService:GetInstanceAddedSignal(tag):Connect(function(part)
-			if part.Parent and not part.Parent:GetAttribute("FxTracked") then
-				part.Parent:SetAttribute("FxTracked", true)
-				trackModel(part.Parent)
-			end
-			beat = -1 -- новые плитки — сразу цветные
-		end)
+	for _, tag in { "BubbleTrap", TILE } do
+		CollectionService:GetInstanceAddedSignal(tag):Connect(trackPart)
+		for _, part in CollectionService:GetTagged(tag) do
+			trackPart(part)
+		end
 	end
 	RunService.PreSimulation:Connect(step)
 end

@@ -266,12 +266,14 @@ export type Buyer = {
 	store: Record,
 	lovibums: { [string]: number },
 	learning: boolean, -- обучение ещё идёт
+	checked: boolean, -- Roblox ответил, какие пропуска у него есть; нет — пропуска пока не продаём: мог бы купить лишний
 	random: boolean, -- можно ли ему продавать платные случайные предметы (PolicyService); не известно — нет
 	now: number, -- время Unix
 }
 
 StoreRules.Restricted = "Not available in your region. Boom is free and catches the same monsters"
 StoreRules.NoRoom = "No room — use some first"
+StoreRules.Checking = "Checking your passes — try again in a moment"
 
 -- nil — можно открыть окно покупки Roblox; иначе — причина отказа. Клиент спрашивает то же правило для вида кнопок.
 function StoreRules.CheckBuy(key: any, buyer: Buyer): Loc.Text?
@@ -285,6 +287,9 @@ function StoreRules.CheckBuy(key: any, buyer: Buyer): Loc.Text?
 	if product.kind == "Pass" then
 		if buyer.passes[key] then
 			return "You already have this"
+		end
+		if not buyer.checked then
+			return StoreRules.Checking
 		end
 		if product.strength then
 			if product.strength <= StoreRules.Strength(buyer.passes) then
@@ -309,18 +314,21 @@ function StoreRules.CheckBuy(key: any, buyer: Buyer): Loc.Text?
 			return "This deal is over"
 		end
 	end
-	for kind, n in product.lovibums or {} do
-		if CatchRules.Stock(buyer.lovibums, kind) + n > Store.MaxHeld then
-			return StoreRules.NoRoom
+	for _, part in StoreRules.Parts(key) do -- у набора — всё, что внутри (вид в наборе не повторяется)
+		local inside = Store.Products[part]
+		for kind, n in inside.lovibums or {} do
+			if CatchRules.Stock(buyer.lovibums, kind) + n > Store.MaxHeld then
+				return StoreRules.NoRoom
+			end
 		end
-	end
-	for kind, n in product.traps or {} do
-		if (buyer.store.traps[kind] or 0) + n > Store.MaxHeld then
-			return StoreRules.NoRoom
+		for kind, n in inside.traps or {} do
+			if (buyer.store.traps[kind] or 0) + n > Store.MaxHeld then
+				return StoreRules.NoRoom
+			end
 		end
-	end
-	if product.boost and buyer.store.boost > Store.BoostLimit then
-		return "You already have hours of it"
+		if inside.boost and buyer.store.boost > Store.BoostLimit then
+			return "You already have hours of it"
+		end
 	end
 	return nil
 end

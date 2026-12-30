@@ -44,6 +44,8 @@ local player = Players.LocalPlayer
 local LAYER = "Store"
 local WAIT = 1.5 -- секунд ждать ответа сервера на покупку: повторное нажатие не шлём
 local ASK = { Tries = 6, First = 2 } -- цена: попыток и первая пауза, дальше вдвое длиннее
+local RESIZE = 0.25 -- секунд после последней смены размера экрана — тогда открытое окно собирается заново
+local ZONE = "StoreZone" -- пустой слой: его размер — безопасная зона экрана (вырез телефона)
 
 -- Кнопки слева и разделы ленты, которые они открывают.
 local NAV = {
@@ -60,9 +62,12 @@ type Place = { Key: string, Scale: number, Pos: Vector2, Size: Vector2 }
 
 -- что прислал сервер
 local lovibums: any = { lovibums = {}, coins = 0, open = false }
-local state: any = { passes = {}, starter = false, boost = 0, traps = {}, seen = 0, random = false, meters = {} }
+local state: any =
+	{ passes = {}, checked = false, starter = false, boost = 0, traps = {}, seen = 0, random = false, meters = {} }
+local stateAt = 0 -- когда пришло: усиление с тех пор убывает
 local prices: { [string]: number } = {}
 
+local zone: ScreenGui? = nil -- слой ZONE: живёт всегда, поэтому размер известен к первому открытию окна
 local gui: ScreenGui? = nil
 local menu: any = nil
 local place: Place? = nil
@@ -77,6 +82,7 @@ local oddsPage: Frame? = nil
 
 local target: GuiObject? = nil -- раздел, к которому едет лента
 local targetSince = 0
+local restAt: number? = nil -- лента стоит там, куда привела кнопка раздела: подсветка — её, пока игрок не сдвинул ленту
 local active = "" -- подсвеченная кнопка раздела
 local waitingUntil = 0
 local coinBuy: { kind: string, stock: number }? = nil -- ждём ответа на покупку за монеты
@@ -108,10 +114,11 @@ local function view(): StoreCards.View
 	return {
 		buyer = {
 			passes = state.passes,
+			checked = state.checked == true,
 			store = {
 				receipts = {},
 				starter = state.starter,
-				boost = state.boost,
+				boost = math.max(state.boost - (os.clock() - stateAt), 0),
 				party = 0,
 				traps = state.traps,
 				seen = state.seen,
@@ -129,8 +136,9 @@ end
 
 -- ── Место окна ───────────────────────────────────────────────────────────────────────────────────────────────
 
-local function measure(layer: ScreenGui): Place
+local function measure(): Place
 	local screen, touch = HudLayout.Screen()
+	local layer = zone :: ScreenGui
 	local spec = if touch then S.Phone else S.Desk
 	local k = math.max(math.min(screen.X / spec.Zone.X, screen.Y / spec.Zone.Y), S.MinScale)
 	local room = Vector2.new(
@@ -198,7 +206,7 @@ local function go(id: string)
 			for _, section in spec.Sections do
 				local head = sectionHead(section)
 				if head then
-					target, targetSince = head, os.clock()
+					target, targetSince, restAt = head, os.clock(), nil
 					light(id)
 					return
 				end
@@ -372,7 +380,7 @@ local function build()
 	local layer = UI.ScreenGui(LAYER, S.Layer)
 	layer.Parent = player:WaitForChild("PlayerGui")
 	gui = layer
-	local at = measure(layer)
+	local at = measure()
 	place = at
 	StoreKit.SetScale(at.Scale)
 	local frame = Instance.new("Frame")
@@ -414,7 +422,7 @@ local function build()
 
 	buildFeed()
 	menu = Motion.Window(layer, frame, {
-		Keep = { Toasts = true, [LAYER] = true, [StoreTile.LAYER] = true },
+		Keep = { Toasts = true, [LAYER] = true, [StoreTile.LAYER] = true, [ZONE] = true },
 		Size = at.Scale / Motion.ScreenScale(),
 	})
 end
@@ -441,18 +449,23 @@ local function frameStep(dt: number)
 		if target then
 			local gap = target.AbsolutePosition.Y - top
 			local before = list.CanvasPosition.Y
-			local move = gap * (1 - math.exp(-S.List.Follow * dt))
-			if math.abs(move) < 1 then
-				move = math.sign(gap)
+			local there = math.abs(gap) <= S.List.Settle
+			if not there then
+				local move = gap * (1 - math.exp(-S.List.Follow * dt))
+				if math.abs(move) < 1 then
+					move = math.sign(gap)
+				end
+				list.CanvasPosition = Vector2.new(0, before + move)
 			end
-			list.CanvasPosition = Vector2.new(0, before + move)
 			-- доехала, упёрлась в конец ленты или едет слишком долго
-			-- (сразу после открытия окна лента ещё не разложена и не двигается — это не конец)
-			local stuck = math.abs(list.CanvasPosition.Y - before) < 0.01 and now - targetSince > S.List.Wait
-			if math.abs(gap) <= S.List.Settle or stuck or now - targetSince > S.List.Longest then
-				target = nil
+			-- (сразу после открытия окна лента ещё не разложена: стоит на месте и раздел «совпадает» — это не конец)
+			local stopped = there or math.abs(list.CanvasPosition.Y - before) < 0.01
+			if now - targetSince > (if stopped then S.List.Wait else S.List.Longest) then
+				target, restAt = nil, list.CanvasPosition.Y
 			end
-		else
+		elseif restAt and math.abs(list.CanvasPosition.Y - restAt) > S.List.Rest then
+			restAt = nil
+		elseif not restAt then
 			local limit = top + list.AbsoluteSize.Y * S.List.Mark
 			local id = ""
 			for _, one in feed.Sections do
@@ -485,12 +498,31 @@ local function frameStep(dt: number)
 	end
 end
 
+-- Сменился экран (повернули телефон, тянут край окна Roblox): открытый магазин — под новый, когда размер устоялся.
+local resizes = 0
+local function relayout()
+	resizes += 1
+	local mine = resizes
+	task.delay(RESIZE, function()
+		if mine ~= resizes or not isOpen() or measure().Key == (place :: Place).Key then
+			return
+		end
+		local section, odds = active, oddsPage ~= nil
+		build()
+		menu.Open()
+		go(section)
+		if odds then
+			openOdds()
+		end
+	end)
+end
+
 -- Открыть окно; section — раздел: offers (по умолчанию), booms, traps, passes, coins.
 function StoreController.Open(section: string?)
 	if player:GetAttribute("Catching") or lovibums.open ~= true then
 		return
 	end
-	if not gui or measure(gui).Key ~= (place :: Place).Key then
+	if not gui or measure().Key ~= (place :: Place).Key then
 		build()
 	end
 	closeOdds()
@@ -587,8 +619,8 @@ end
 function StoreController.Init()
 	Remotes.Get(Remotes.Names.StoreChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" then
-			state = payload
-			StoreTile.SetPasses(state.passes)
+			state, stateAt = payload, os.clock()
+			StoreTile.SetPasses(state.passes, state.checked == true)
 			render()
 		end
 	end)
@@ -629,6 +661,13 @@ function StoreController.Init()
 	if not StoreRules.On() then
 		return
 	end
+	local probe = Instance.new("ScreenGui")
+	probe.Name = ZONE
+	probe.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	probe.ResetOnSpawn = false
+	probe.Parent = player:WaitForChild("PlayerGui")
+	zone = probe
+	probe:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
 	StoreTile.Init(priceOf, function()
 		StoreController.Open("offers")
 	end)
@@ -639,14 +678,7 @@ function StoreController.Init()
 			end
 		end)
 	end)
-	HudLayout.Track(
-		function() -- повернули телефон, сменилось окно: открытый магазин — под новый экран
-			if isOpen() and measure(gui :: ScreenGui).Key ~= (place :: Place).Key then
-				build()
-				menu.Open()
-			end
-		end
-	)
+	HudLayout.Track(relayout)
 	for key, product in Store.Products do
 		if product.id ~= 0 then
 			task.spawn(askPrice, key)

@@ -159,7 +159,8 @@ local function lookOf(key: string, view: View): StoreKit.Look
 	elseif reason == StoreRules.NoRoom then
 		return { Kind = "Off", Text = "No room" }
 	end
-	local kind = if reason then "Off" else "Robux"
+	-- пропуска ещё сверяются с Roblox (первые секунды) — кнопка обычная, нажатие скажет подождать
+	local kind = if reason and reason ~= StoreRules.Checking then "Off" else "Robux"
 	local price = view.price(key)
 	return if price then { Kind = kind, Price = tostring(price) } else { Kind = kind, Text = "See price" }
 end

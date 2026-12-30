@@ -1637,7 +1637,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **Правила:** `Shared/StoreRules` — чистые: включён ли магазин (`On`), виден ли товар, можно ли купить (`CheckBuy`), выдача чека
   вместе с записью номера (`Grant`), множители, выходные; `Force` — подмена для проверок. `Shared/StoreOdds` — шансы страницы Odds,
   считает теми же функциями `ThrowRules`, что и сервер. Клиент и сервер читают одно и то же.
-- **Сервер:** `Services/StoreService` — `ProcessReceipt`, окно покупки, пропуска (`UserOwnsGamePassAsync`), регион (`PolicyService`);
+- **Сервер:** `Util/ReceiptGate` — приёмник чеков, первый require в Main: чек, пришедший раньше магазина, ждёт;
+  `Services/StoreService` — выдача по чеку, окно покупки, пропуска (`UserOwnsGamePassAsync`), регион (`PolicyService`);
   `Services/PerkService` — что действует: сила (`GymService.Gain`), деньги (`IncomeService`), срок вылупления (`ThrowService`), VIP,
   праздник сервера. Поля профиля — `store` (чеки, Starter, усиление, остаток праздника, запас ловушек, просмотр Offers).
   Turbo и Mega за монеты продаёт прежний `ShopService`. Ловушки Bubble и Disco — в `DefenseService` (`DefenseRules.Paid`):

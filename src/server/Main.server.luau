@@ -5,6 +5,8 @@
 -- Пока карты нет, персонажи не появляются: без точки спавна Roblox ставит их в (0, 5, 0) — у жёлтой полосы, и пушка
 -- сразу сажает игрока. Строка — до require: они занимают секунды. Включается после постройки карты.
 game:GetService("Players").CharacterAutoLoads = false
+-- Чеки за Robux ловятся с первой же строки (D143): без приёмника Roblox закрыл бы ранний чек, ничего не выдав.
+require(game:GetService("ServerScriptService").Server.Util.ReceiptGate)
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -128,7 +130,7 @@ DefenseService.Init()
 RaidRewardService.Init() -- деньги хозяину за Судную ночь (D126 п. 9)
 MuseumUpgradeService.Init() -- покупка уровней музея 2–10 (D56)
 ShopService.Init() -- магазин Ловибумов (D55)
-StoreService.Init() -- магазин за Robux (D143): чеки ловятся всегда, даже при Store.Live = false
+StoreService.Init() -- магазин за Robux (D143): отсюда чеки выдаются (ReceiptGate), даже при Store.Live = false
 SettingsService.Init() -- настройки игрока «Меньше вспышек» и «Меньше тряски» (D80)
 BossLootService.Init(world)
 BossService.Init(world) -- модель босса 1 (меши грузятся один раз)

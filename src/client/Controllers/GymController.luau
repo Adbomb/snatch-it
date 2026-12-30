@@ -229,12 +229,13 @@ local function buildPlus(row: Frame): (x: number, scale: number) -> ()
 	button.Text = ""
 	button.AutoButtonColor = false
 	button.BackgroundTransparency = 1
-	button.AnchorPoint = Vector2.new(0.5, 0.5)
+	-- зона касания тянется от кружка влево, на число монет: правее кружка столбик не шире — там место ноши
+	button.AnchorPoint = Vector2.new(1, 0.5)
 	button.Parent = row
 	local face = Instance.new("Frame")
 	face.Name = "Face"
-	face.AnchorPoint = Vector2.new(0.5, 0.5)
-	face.Position = UDim2.fromScale(0.5, 0.5)
+	face.AnchorPoint = Vector2.new(1, 0.5)
+	face.Position = UDim2.fromScale(1, 0.5)
 	face.Size = UDim2.fromOffset(P.Size, P.Size)
 	face.BackgroundColor3 = Color3.new(1, 1, 1)
 	face.Parent = button
@@ -259,7 +260,7 @@ local function buildPlus(row: Frame): (x: number, scale: number) -> ()
 	return function(x: number, scale: number)
 		local touch = math.max(P.Size, P.Touch / math.max(scale, 0.01))
 		button.Size = UDim2.fromOffset(touch, touch)
-		button.Position = UDim2.new(0, x + P.Gap + P.Size / 2, 0.5, 0)
+		button.Position = UDim2.new(0, x + P.Gap + P.Size, 0.5, 0)
 	end
 end
 

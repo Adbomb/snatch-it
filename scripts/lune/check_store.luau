@@ -6,6 +6,7 @@
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
+local task = require("@lune/task")
 
 local Env = require("./env")
 
@@ -138,6 +139,7 @@ local function buyer(d: any, passes: any?, more: any?): any
 		store = StoreRules.Normalize(d),
 		lovibums = d.throw.lovibums,
 		learning = false,
+		checked = true,
 		random = true,
 		now = FRIDAY,
 	}
@@ -348,10 +350,18 @@ do
 	d.store.boost = Store.BoostLimit + 1
 	check(StoreRules.CheckBuy("Boost", buyer(d)) ~= nil, "больше 8 часов — нет")
 	check(StoreRules.CheckBuy("VIP", buyer(d, { VIP = true })) ~= nil, "пропуск уже есть")
+	check(
+		StoreRules.CheckBuy("Strength2", buyer(d, {}, { checked = false })) == StoreRules.Checking,
+		"Roblox ещё не ответил про пропуска — не продаём"
+	)
 	d.store.traps.Bubble = 94
 	check(StoreRules.CheckBuy("Bubble", buyer(d)) == nil, "94 + 5 = 99 — можно")
 	d.store.traps.Bubble = 95
 	check(StoreRules.CheckBuy("Bubble", buyer(d)) == StoreRules.NoRoom, "95 + 5 — нет места")
+	check(
+		StoreRules.CheckBuy("Starter", buyer(d)) == StoreRules.NoRoom,
+		"набор с ловушками — тоже нет места"
+	)
 end
 
 print("· «One by one»")
@@ -517,6 +527,45 @@ do
 			"нет перевода имени " .. product.name
 		)
 	end
+end
+
+-- Приёмник чеков (Util/ReceiptGate): стоит с первой строки Main; чек, пришедший до магазина, не закрывается
+print("· ранний чек")
+do
+	local market, here = {}, true
+	Env.services.MarketplaceService = market
+	Env.services.Players = {
+		GetPlayerByUserId = function()
+			return if here then {} else nil
+		end,
+	}
+	local Gate = Env.Require("ServerScriptService.Server.Util.ReceiptGate")
+	local answer = nil
+	local function ask()
+		answer = nil
+		task.spawn(function()
+			answer = (market :: any).ProcessReceipt({ PlayerId = 1 })
+		end)
+	end
+	ask()
+	task.wait(0.6)
+	check(answer == nil, "магазин не готов — чек ждёт")
+	here = false
+	task.wait(0.6)
+	check(
+		tostring(answer):find("NotProcessedYet", 1, true) ~= nil,
+		"игрок ушёл — «ещё не обработано»"
+	)
+	here = true
+	ask()
+	Gate.Open(function(info)
+		return "готово " .. info.PlayerId
+	end)
+	task.wait(0.6)
+	check(answer == "готово 1", "магазин готов — чек выдан им")
+	local main = fs.readFile("src/server/Main.server.luau")
+	local gate, first = main:find("require(", 1, true), main:find("Util.ReceiptGate)", 1, true)
+	check(gate ~= nil and first ~= nil and first - gate < 80, "приёмник — первый require в Main")
 end
 
 print(("ИТОГ: пройдено %d, ошибок %d"):format(passed, failed))

@@ -42,7 +42,8 @@ local MIN_BUTTON_TINY, TINY = 33, 340
 local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 48 -- px: высота «Бросить» и «Sell» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь через 28 мин» (207 px в Studio + значок)
-local NOMINAL = { Stats = 180, Timer = 250 }
+-- Stats: 180 — «$999.9K» (замер), ещё 38 — «+» за числом (D143: UITokens.Store.Plus, просвет 8 и кружок 30)
+local NOMINAL = { Stats = 218, Timer = 250 }
 -- самые длинные строки таймера: ширина в долях кегля (Montserrat Black, сверено с теми же 207 px) и кегль
 local TIMER_LINES = {
 	{ "Судная ночь через 28 мин", 12.94, "InfoSize" },

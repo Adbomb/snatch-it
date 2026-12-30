@@ -117,11 +117,19 @@ function M.BindButton(button: GuiButton, hover: number?, sounds: Instance?, onAc
 end
 
 --- Refusal: horizontal shake -5,+5,-3,+3,0 px every 0.04s.
+local shaking: { [GuiObject]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 function M.Shake(obj: GuiObject)
+	if shaking[obj] then -- second refusal during the shake: its start position would be a shifted one
+		return
+	end
+	shaking[obj] = true
 	local p = obj.Position
 	for i, dx in { -5, 5, -3, 3, 0 } do
 		task.delay(i * 0.04, function()
 			obj.Position = p + UDim2.fromOffset(dx, 0)
+			if dx == 0 then
+				shaking[obj] = nil
+			end
 		end)
 	end
 end

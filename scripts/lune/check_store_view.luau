@@ -173,6 +173,7 @@ local function view(more: any?): any
 		store = { receipts = {}, starter = false, boost = 0, party = 0, traps = {}, seen = 0 },
 		lovibums = { Turbo = 3 },
 		learning = false,
+		checked = true,
 		random = true,
 		now = FRIDAY + 34 * 3600,
 	}
@@ -493,8 +494,10 @@ do
 		local one = tile()
 		return one ~= nil and textOf(one):find(text, 1, true) ~= nil
 	end
+	check(tile() == nil, "пропуска ещё не проверены, а плитка есть")
+	StoreTile.SetPasses({}, true)
 	check(shows("×2 Strength") and shows("8"), "ничего не куплено — ×2 за 8")
-	StoreTile.SetPasses({ Strength2 = true })
+	StoreTile.SetPasses({ Strength2 = true }, true)
 	check(shows("×4 Strength") and shows("24"), "куплен ×2 — следующая ×4 за 24")
 	presses[tile():FindFirstChild("Open")]()
 	check(opened == 1, "нажатие открывает магазин")
@@ -514,9 +517,9 @@ do
 	check(tile() == nil, "плитка видна при выключенном магазине")
 	StoreRules.Force = true
 	check(tile() ~= nil, "плитка не вернулась")
-	StoreTile.SetPasses({ Strength16 = true })
+	StoreTile.SetPasses({ Strength16 = true }, true)
 	check(tile() == nil, "куплен ×16, а плитка есть")
-	StoreTile.SetPasses({ Strength2 = true })
+	StoreTile.SetPasses({ Strength2 = true }, true)
 end
 
 for key in missing do
