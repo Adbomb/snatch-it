@@ -94,7 +94,7 @@ def main():
     if sys.argv[1:] == ["--clean"]:
         for f in glob.glob(os.path.join(OUT, "BOSS2_*", "*.luau")):
             os.remove(f)
-            time.sleep(0.02)
+            time.sleep(0.1)
         return
     import d107_render as R
     from d107_studio_fixture import chunks, put
