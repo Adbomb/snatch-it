@@ -60,6 +60,33 @@ Env.Use("src/shared/StudUI/StudMotion.luau", {
 	end,
 })
 
+-- экран для плитки справа (UI/StoreTile): размер, палец или мышь; игрок и его атрибуты
+local screen, touch = roblox.Vector2.new(1600, 900), false
+local layer = roblox.Instance.new("Folder")
+local refresh: any = nil
+local playerAttributes: { [string]: any } = {}
+local player = {
+	WaitForChild = function()
+		return layer
+	end,
+	GetAttribute = function(_, name: string)
+		return playerAttributes[name]
+	end,
+	GetAttributeChangedSignal = function()
+		return signal
+	end,
+}
+Env.services.Players = { LocalPlayer = player }
+Env.Use("src/client/UI/HudLayout.luau", {
+	Screen = function()
+		return screen, touch
+	end,
+	Track = function(place)
+		refresh = place
+		place()
+	end,
+})
+
 local rows = serde.decode("json", process.exec("python", { "scripts/store/csv_json.py" }).stdout)
 local byKey, bySource = {}, {}
 for _, row in rows do
@@ -448,6 +475,50 @@ do
 	check(ThrowRules.Zones == 12 and GameConfig.Catch.Names.Omega == "Omega", "зоны и имя")
 end
 
+print("· плитка справа")
+do
+	local StoreTile = Env.Require(CLIENT .. "StoreTile")
+	local opened = 0
+	playerAttributes.GuideStep = Env.Require("ReplicatedStorage.Shared.GuideRules").Done
+	StoreTile.Init(function(key)
+		return Products[key].robux
+	end, function()
+		opened += 1
+	end)
+	local function tile(): any
+		refresh()
+		return layer:FindFirstChild("StoreTile"):FindFirstChild("Tile")
+	end
+	local function shows(text: string): boolean
+		local one = tile()
+		return one ~= nil and textOf(one):find(text, 1, true) ~= nil
+	end
+	check(shows("×2 Strength") and shows("8"), "ничего не куплено — ×2 за 8")
+	StoreTile.SetPasses({ Strength2 = true })
+	check(shows("×4 Strength") and shows("24"), "куплен ×2 — следующая ×4 за 24")
+	presses[tile():FindFirstChild("Open")]()
+	check(opened == 1, "нажатие открывает магазин")
+	for _, case in { { "InCannon", true }, { "InFlight", true }, { "Catching", "x" }, { "GuideStep", 3 } } do
+		local was = playerAttributes[case[1]]
+		playerAttributes[case[1]] = case[2]
+		check(tile() == nil, "плитка видна при " .. case[1])
+		playerAttributes[case[1]] = was
+	end
+	Env.Attributes.Phase = "DoomNight"
+	check(tile() == nil, "плитка видна в Raid night")
+	Env.Attributes.Phase = nil
+	touch = true
+	check(tile() == nil, "плитка видна на телефоне")
+	touch = false
+	StoreRules.Force = false
+	check(tile() == nil, "плитка видна при выключенном магазине")
+	StoreRules.Force = true
+	check(tile() ~= nil, "плитка не вернулась")
+	StoreTile.SetPasses({ Strength16 = true })
+	check(tile() == nil, "куплен ×16, а плитка есть")
+	StoreTile.SetPasses({ Strength2 = true })
+end
+
 for key in missing do
 	check(false, "нет ключа " .. key .. " в Game.csv")
 end
@@ -560,6 +631,11 @@ if process.args[1] then
 	for _, id in { "offers", "packs", "booms", "traps", "passes", "coins", "odds" } do
 		shot("Телефон, русский — " .. id, PHONE, 1, true, WHERE[id], id)
 	end
+	russian = false
+	refresh()
+	local tile = layer:FindFirstChild("StoreTile"):FindFirstChild("Tile")
+	tile.AnchorPoint, tile.Position = roblox.Vector2.one / 2, roblox.UDim2.fromScale(0.5, 0.5)
+	table.insert(shots, { name = "Плитка", scale = 1, w = 260, h = 220, tree = dump(tile) })
 	fs.writeFile(process.args[1], serde.encode("json", shots))
 end
 

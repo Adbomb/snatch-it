@@ -80,6 +80,10 @@ PathMT.__index = function(self, key)
 		return function(_, name)
 			return Env.Attributes[name]
 		end
+	elseif key == "GetAttributeChangedSignal" then
+		return function()
+			return { Connect = function() end }
+		end
 	elseif key == "Name" then
 		return path[#path]
 	elseif key == "Parent" then

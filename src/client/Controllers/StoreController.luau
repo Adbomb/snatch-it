@@ -447,7 +447,8 @@ local function frameStep(dt: number)
 			end
 			list.CanvasPosition = Vector2.new(0, before + move)
 			-- доехала, упёрлась в конец ленты или едет слишком долго
-			local stuck = math.abs(list.CanvasPosition.Y - before) < 0.01
+			-- (сразу после открытия окна лента ещё не разложена и не двигается — это не конец)
+			local stuck = math.abs(list.CanvasPosition.Y - before) < 0.01 and now - targetSince > S.List.Wait
 			if math.abs(gap) <= S.List.Settle or stuck or now - targetSince > S.List.Longest then
 				target = nil
 			end
