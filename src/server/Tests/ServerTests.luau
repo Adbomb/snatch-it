@@ -27,6 +27,7 @@ local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
 local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
+local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -4798,16 +4799,18 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса — и прежнего, и нового (D142) — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142) — загружены настоящие меши (импорт FBX)",
 	function()
-		for id, rig in { [1] = Boss1DogRig, [101] = Boss1Dog2Rig } :: { [number]: any } do
+		for id, rig in
+			{ [1] = Boss1DogRig, [101] = Boss1Dog2Rig, [2] = Boss2TraderRig, [102] = Boss2Brute2Rig } :: { [number]: any }
+		do
 			local parts = 0
 			for _, name in rig.Order do
 				if BossModels[id].meshes[name] then
 					parts += 1
 				end
 			end
-			check(parts == #rig.Order, ("у пса %d мешей %d из %d"):format(id, parts, #rig.Order))
+			check(parts == #rig.Order, ("у босса %d мешей %d из %d"):format(id, parts, #rig.Order))
 		end
 	end
 )
@@ -9866,6 +9869,95 @@ test(
 )
 
 test(
+	"D142 п. 15: новый Барахольщик на крыше — своя модель, рост по макушке, подошвы на плите; просыпается сам, гроза пса его не трогает; в показе поимки веки и рюкзак не качаются",
+	function(A)
+		local rig = BossService.RigOf(2)
+		if not rig.Crown then
+			return -- в игре прежний Барахольщик
+		end
+		local StormService = require(Server.Services.StormService)
+		local record = DataService.Throw(A)
+		local was, had = record.roof, record.bosses.Z2
+		local plot = plotOf(A)
+		local function boss(): any
+			local holder = plot.model:FindFirstChild(RoofBossService.Name)
+			return holder and holder:FindFirstChild("Boss")
+		end
+		StormService.Audience = function()
+			return {}
+		end
+		local ok, err = pcall(function()
+			ensureDay()
+			StormService.Forget()
+			RoofBossService.Hide(A)
+			record.bosses.Z2, record.roof = 1, 2
+			RoofBossService.Show(A)
+			local deadline = os.clock() + 15
+			repeat
+				task.wait(0.05)
+			until boss() or os.clock() > deadline
+			local it = boss()
+			check(it ~= nil and it:GetAttribute("Zone") == 2, "Барахольщик не встал на крышу")
+			local id = BossLooks.Id(2)
+			for _, name in rig.Order do
+				local part = it:FindFirstChild(name, true)
+				check(
+					part ~= nil and part:IsA("MeshPart") and part.MeshId == BossModels[id].meshes[name],
+					("на крыше не модель %d: часть %s"):format(id, name)
+				)
+				check(
+					part:FindFirstChildOfClass("SurfaceAppearance") ~= nil,
+					"часть " .. name .. " без карт"
+				)
+				if rig.DoubleSided[name] then
+					check(part.DoubleSided, "изнанка части " .. name .. " не показывается")
+				end
+				local joint = part:FindFirstChildOfClass("Motor6D")
+				check(
+					(joint:GetAttribute("Still") == true) == (table.find(rig.Still, name) ~= nil),
+					"сустав " .. name .. ": запрет качания не тот"
+				)
+			end
+			-- рост — по макушке: либо ровно рост крыши, либо упёрся в ширину или глубину места
+			local B, k = Layout.Boss, it:GetAttribute("RoofScale") :: number
+			local size = (rig.Room.Max - rig.Room.Min) * k
+			local crown = rig.Crown * k
+			check(
+				math.abs(crown - B.Height) < 0.05
+					or math.abs(size.X - B.MaxWidth) < 0.05
+					or math.abs(size.Z - B.MaxDepth) < 0.05,
+				("макушка %.1f, а место ещё есть"):format(crown)
+			)
+			check(
+				crown <= B.Height + 0.05 and size.X <= B.MaxWidth + 0.05 and size.Z <= B.MaxDepth + 0.05,
+				("%.1f × %.1f × %.1f — не помещается"):format(size.X, crown, size.Z)
+			)
+			local feet = plot.floorOrigin:PointToObjectSpace(it:GetPivot().Position).Y + Layout.Size.Floor
+			check(
+				math.abs(feet - (Layout.Roof.Top + Layout.Roof.Pad)) < 0.05,
+				("подошвы на высоте %.2f"):format(feet)
+			)
+			check(type(it:GetAttribute("LifePhase")) == "number", "сам не проснётся: нет LifePhase")
+			-- чужая гроза его не будит и не поднимает
+			check(StormService.Start(nil, workspace:GetServerTimeNow()), "гроза не началась")
+			task.wait(0.3)
+			for _, name in { "GrowlAt", "RiseAt", "LieAt", "ShowAt" } do
+				check(
+					it:GetAttribute(name) == nil,
+					"гроза пса перенесена на Барахольщика: " .. name
+				)
+			end
+		end)
+		StormService.Forget()
+		StormService.Audience = nil
+		RoofBossService.Hide(A)
+		record.bosses.Z2, record.roof = had, was
+		RoofBossService.Show(A)
+		check(ok, tostring(err))
+	end
+)
+
+test(
 	"D140 конец боя: «Clouds» — раз за показ и не раньше срока, игрок с монстром едет к музею, пёс на крыше — в миг молнии, рычит и засыпает; на крыше кто-то другой — его не трогаем",
 	function(A, _B)
 		local RoofShow = require(Server.Services.RoofBossService)
@@ -11511,8 +11603,8 @@ test(
 				local source = BossService.Preview(zone)
 				if source then
 					local _, full = source:GetBoundingBox()
-					local all = BossService.RigOf(zone).Room
-					local height = full.Y * RoofBossRules.Fit(full, all and all.Max - all.Min)
+					local all, crown = BossService.RigOf(zone).Room, BossService.RigOf(zone).Crown
+					local height = full.Y * RoofBossRules.Fit(full, all and all.Max - all.Min, crown)
 					check(
 						height >= TALL.Legendary + 0.5,
 						("босс биома %d на крыше %.1f — ниже %.1f"):format(
