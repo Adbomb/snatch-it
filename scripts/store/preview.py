@@ -1,28 +1,46 @@
 """Просмотр окна магазина за Robux (D143) в браузере, без Roblox Studio.
 
-Берёт дерево окна из scripts/lune/check_store_view.luau (настоящий код окна) и рисует его HTML-страницей: рамки, заливки,
-картинки assets/store, текст шрифтами установленного Roblox. Раскладку движка повторяет приближённо — точный вид даёт
-только снимок в Studio.
-Запуск из корня репозитория: python scripts/store/preview.py <папка> — папка получает index.html, картинки и шрифты.
+Берёт дерево окна из scripts/lune/check_store_view.luau (настоящий код окна) и рисует его одной HTML-страницей: рамки,
+заливки, картинки assets/store и шрифты установленного Roblox (Montserrat Black, RobloxEmoji) вшиты в неё (base64).
+Раскладку движка повторяет приближённо — точный вид даёт только снимок в Studio.
+Запуск из корня репозитория: python scripts/store/preview.py <папка> — папка получает index.html и снимки PNG, вдвое чётче
+и с полем вокруг окна (scripts/store/shoot.mjs, установленный Chrome или Edge без окна). Шрифт не загрузился, текст вылез
+или поле у подписи меню и у кнопок условий меньше 3 точек — ошибка, а не картинка.
+Папка — вне репозитория: файлы шрифтов (и страницу с ними) в git не класть.
 """
 
+import base64
 import glob
 import html
 import json
 import os
-import shutil
 import subprocess
 import sys
 
-out = sys.argv[1]
+LINE = 1.219  # высота строки Montserrat в кеглях: TextSize в Roblox — высота строки (UITokensStore.FontLine)
+
+out = os.path.abspath(sys.argv[1])
+if out.startswith(os.getcwd() + os.sep):
+    sys.exit("папка просмотра — вне репозитория: в странице вшиты шрифты Roblox")
 os.makedirs(out, exist_ok=True)
 tree = os.path.join(out, "tree.json")
 subprocess.run(["lune", "run", "scripts/lune/check_store_view.luau", tree], check=True)
-for f in glob.glob("assets/store/*.png"):
-    shutil.copy(f, out)
-fonts = sorted(glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions\*\content\fonts\Montserrat-Black.ttf")))
-for name in ("Montserrat-Black.ttf", "RobloxEmoji.ttf"):
-    shutil.copy(os.path.join(os.path.dirname(fonts[-1]), name), out)
+
+
+def data(path, kind):
+    with open(path, "rb") as f:
+        return f"data:{kind};base64,{base64.b64encode(f.read()).decode()}"
+
+
+images = {os.path.basename(f)[:-4]: data(f, "image/png") for f in sorted(glob.glob("assets/store/*.png"))}
+found = glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Roblox\Versions\*\content\fonts\Montserrat-Black.ttf"))
+if not found:
+    sys.exit("нет шрифтов: Roblox не установлен")
+folder = os.path.dirname(max(found, key=os.path.getmtime))
+fonts = {
+    "Montserrat Black": data(os.path.join(folder, "Montserrat-Black.ttf"), "font/ttf"),
+    "RobloxEmoji": data(os.path.join(folder, "RobloxEmoji.ttf"), "font/ttf"),
+}
 
 
 def rgba(color, alpha):
@@ -44,7 +62,9 @@ def draw(node, scale, row=False):
     else:
         st.append(f"position:absolute;left:calc({px * 100}% + {pw}px);top:calc({py * 100}% + {ph}px)")
     auto = node["auto"] in ("X", "XY")
-    st.append("width:max-content" if auto else f"width:calc({sx * 100}% + {sw}px)")
+    # доля от родителя, который сам растёт по содержимому, в браузере считается нулём вместе с точками рядом
+    wide = f"calc({sx * 100}% + {sw}px)" if sx else f"{sw}px"
+    st.append("width:max-content" if auto else f"width:{wide}")
     st.append(f"height:calc({sy * 100}% + {sh}px);z-index:{node['z']};isolation:isolate")
     grow = kids["UIScale"][0]["scale"] if "UIScale" in kids else 1
     st.append(f"transform:{move} rotate({node['rot']}deg) scale({grow});transform-origin:{ax * 100}% {ay * 100}%")
@@ -75,15 +95,15 @@ def draw(node, scale, row=False):
         if stroke:
             look += f"-webkit-text-stroke:{2 * stroke['width']}px {rgba(stroke['color'], stroke['fade'] * node['fade'])};"
         if size:
-            look += f"font-size:{size}px;white-space:nowrap"
+            look += f"font-size:{size / LINE}px;white-space:pre"
             text = f'<span style="{look}">{html.escape(node["text"])}</span>'
         else:
-            most, least = limit["max"] / scale, limit["min"] / scale
+            most, least = limit["max"] / scale / LINE, limit["min"] / scale / LINE
             text = f'<span class="fit" data-max="{most}" data-min="{least}" style="{look}">{html.escape(node["text"])}</span>'
     elif stroke:
         st.append(f"box-shadow:0 0 0 {stroke['width']}px {rgba(stroke['color'], stroke['fade'])}")
     if node["class"] == "ImageLabel" and node.get("image"):
-        url = f"url({node['image']}.png)"
+        url = f"var(--{node['image']})"
         ox, oy, rw, rh = node["rect"]
         if node["fit"] == "Slice":
             a, b, c, d, k = node["slice"]
@@ -91,7 +111,7 @@ def draw(node, scale, row=False):
         elif node["fit"] == "Tile":
             st.append(f"background:{url} 0 0/{node['tile']}px {node['tile']}px")
         elif rw:
-            st.append(f"background:{url} {-ox / rw * 100}% 0;--rays:{ox},{oy},{rw},{rh}")
+            st.append(f"background:{url} {-ox / rw * 100}% 0")
         else:
             fit = {"Fit": "contain", "Crop": "cover", "Stretch": "100% 100%"}[node["fit"]]
             st.append(f"background:{url} center/{fit} no-repeat")
@@ -112,34 +132,78 @@ def draw(node, scale, row=False):
     return f'<div title="{html.escape(node["name"])}"{rays} style="{";".join(st)}">{text}{inner}</div>'
 
 
+faces = "".join(f'@font-face{{font-family:"{name}";src:url({url})}}' for name, url in fonts.items())
+vars_ = "".join(f"--{name}:url({url});" for name, url in images.items())
+PAD = 34  # точек вокруг окна: свечение 24, ярлык «NEW!» 9
 page = [
-    """<!doctype html><meta charset=utf-8><style>
-@font-face{font-family:M;src:url(Montserrat-Black.ttf)}@font-face{font-family:E;src:url(RobloxEmoji.ttf)}
-*{margin:0;box-sizing:content-box}body{background:#47704f;font-family:M,E;line-height:1.05;padding:20px}
-span{paint-order:stroke fill}.shot{position:relative;margin:26px 24px 40px;display:inline-block;vertical-align:top}
-h2{font:700 16px sans-serif;color:#fff;position:absolute;top:-24px;left:0;white-space:nowrap}</style>"""
+    f"""<!doctype html><meta charset=utf-8><title>Магазин D143 — просмотр</title><style>
+{faces}:root{{{vars_}}}
+*{{margin:0;box-sizing:content-box}}body{{background:#23303a;font-family:"Montserrat Black","RobloxEmoji";line-height:{LINE}}}
+span{{paint-order:stroke fill}}.fit{{white-space:pre-line}}.shot{{position:relative;overflow:hidden;width:max-content;margin-bottom:16px;
+background:linear-gradient(#5d8fb8,#8d7a63 46%,#5b6f4c 72%,#3f7a45)}}
+body.wait .shot{{visibility:hidden}}#bad{{font:700 28px sans-serif;color:#fff;background:#b00020;padding:24px;white-space:pre-wrap}}
+</style><body class="wait">"""
 ]
-for i, one in enumerate(json.load(open(tree, encoding="utf-8"))):
+for one in json.load(open(tree, encoding="utf-8")):
     k = one["scale"]
+    pad = PAD * k
     page.append(
-        f'<div class="shot" id="s{i}" style="width:{one["w"] * k}px;height:{one["h"] * k}px"><h2>{one["name"]}</h2>'
-        f'<div style="position:absolute;left:0;top:0;width:{one["w"]}px;height:{one["h"]}px;transform:scale({k});'
-        f'transform-origin:0 0">{draw(one["tree"], k)}</div></div>'
+        f'<div class="shot" id="{one["name"]}" data-k="{k}" style="padding:{pad}px"><div style="position:relative;'
+        f'width:{one["w"] * k}px;height:{one["h"] * k}px"><div style="position:absolute;left:0;top:0;width:{one["w"]}px;'
+        f'height:{one["h"]}px;transform:scale({k});transform-origin:0 0">{draw(one["tree"], one.get("text", k))}</div></div></div>'
     )
 page.append(
     """<script>
-window.ready=Promise.all([...new Set([...document.querySelectorAll('[style*=url]')].map(d=>(/url\(([^)]+)\)/.exec(d.getAttribute('style'))||[])[1]))]
- .map(u=>{const i=new Image();i.src=u;(window.keep=window.keep||[]).push(i);return i.decode().catch(()=>u)}));
-for(const d of document.querySelectorAll('[data-rays]')){const [x,y,w,h]=d.dataset.rays.split(',').map(Number);
- const W=d.clientWidth,H=d.clientHeight;d.style.backgroundSize=512*W/w+'px '+512*H/h+'px';
- d.style.backgroundPosition=-x*W/w+'px '+-y*H/h+'px';d.style.backgroundRepeat='no-repeat'}
-document.fonts.ready.then(()=>{window.small=[];for(const s of document.querySelectorAll('.fit')){const b=s.parentElement;
- let n=+s.dataset.max;const low=+s.dataset.min;for(;;n-=.25){s.style.fontSize=n+'px';
- if(n<=low||(s.offsetWidth<=b.clientWidth+.5&&s.offsetHeight<=b.clientHeight+1&&s.scrollWidth<=b.clientWidth+.5))break}
- const bad=s.scrollWidth>b.clientWidth+1||s.offsetHeight>b.clientHeight+3;
- if(bad){window.small.push(b.closest('.shot').querySelector('h2').textContent+': '+s.textContent);s.dataset.bad=1}
- s.dataset.size=n}})
+const NAMES=["Montserrat Black","RobloxEmoji"],PROBE={"Montserrat Black":"Shop Магазин 0123","RobloxEmoji":"\\ue002"};
+// Шрифты вшиты; не разобрались — ошибка. check() говорит «да» и про незнакомое имя, поэтому сверяется и сам шрифт, и ширина.
+async function fonts(){const bad=[];for(const n of NAMES){const f=`20px "${n}"`;
+ await document.fonts.load(f,PROBE[n]).catch(()=>{});
+ const have=[...document.fonts].some(x=>x.family.replace(/"/g,"")===n&&x.status==="loaded");
+ const c=document.createElement("canvas").getContext("2d"),w=t=>{c.font=t;return c.measureText(PROBE[n]).width};
+ if(!have||!document.fonts.check(f,PROBE[n])||w(`20px "${n}",monospace`)===w("20px monospace"))bad.push(n)}
+ return bad}
+const pen=document.createElement("canvas").getContext("2d");
+// строки текста: что в строке, её край слева и справа, базовая линия (точки окна)
+function lines(s,k){const t=s.firstChild,all=[];if(!t)return all;const b=s.parentElement.getBoundingClientRect();
+ for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(t,i);r.setEnd(t,i+1);const q=r.getClientRects()[0];
+  if(!q||!q.width)continue;let l=all.find(l=>Math.abs(l.y-q.top)<2);if(!l)all.push(l={y:q.top,text:"",x0:1e9,x1:-1e9});
+  l.text+=t.data[i];if(t.data[i]!==" "){l.x0=Math.min(l.x0,q.left);l.x1=Math.max(l.x1,q.right)}l.h=q.height}
+ const px=parseFloat(s.style.fontSize);pen.font=`${px}px "Montserrat Black"`;
+ for(const l of all){const m=pen.measureText(l.text);const base=(l.y-b.top)/k+0.968*px+(l.h/k-1.219*px)/2;
+  l.top=base-m.actualBoundingBoxAscent;l.low=base+m.actualBoundingBoxDescent;l.left=(l.x0-b.left)/k;l.right=(l.x1-b.left)/k}
+ return all}
+window.ready=(async()=>{const problems=[],notes=[];const bad=await fonts();
+ if(bad.length){document.body.innerHTML='<div id="bad"></div>';document.getElementById("bad").textContent=
+  "Шрифт не загрузился: "+bad.join(", ")+". Просмотр не показан.";document.body.className="";return{fonts:bad,problems,notes}}
+ const css=getComputedStyle(document.documentElement),pics=[...document.styleSheets[0].cssRules].find(r=>r.selectorText===":root").style;
+ await Promise.all([...pics].map(async n=>{const i=new Image();i.src=pics.getPropertyValue(n).trim().slice(4,-1).replace(/"/g,"");
+  await i.decode().catch(()=>problems.push("картинка "+n))}));
+ for(const d of document.querySelectorAll("[data-rays]")){const [x,y,w,h]=d.dataset.rays.split(",").map(Number);
+  const W=d.clientWidth,H=d.clientHeight;d.style.backgroundSize=512*W/w+"px "+512*H/h+"px";
+  d.style.backgroundPosition=-x*W/w+"px "+-y*H/h+"px";d.style.backgroundRepeat="no-repeat"}
+ const grown=[...document.querySelectorAll("[style*='rotate(']")];
+ for(const s of document.querySelectorAll(".fit")){const b=s.parentElement;let n=+s.dataset.max;const low=+s.dataset.min;
+  for(;;n-=.25){n=Math.max(n,low);s.style.fontSize=n+"px";
+   if(n<=low||(s.scrollWidth<=b.clientWidth+.5&&s.offsetWidth<=b.clientWidth+.5&&s.offsetHeight<=b.clientHeight+.5))break}
+  const shot=s.closest(".shot").id,where=shot+": «"+s.textContent+"»";
+  if(s.scrollWidth>b.clientWidth+1||s.offsetHeight>b.clientHeight+1)problems.push(where+" не помещается: "+s.scrollWidth+"×"+s.offsetHeight+" в "+b.clientWidth+"×"+b.clientHeight);
+  else if(n<+s.dataset.max-.3)notes.push(where+" ужат: "+n.toFixed(1)+" вместо "+(+s.dataset.max).toFixed(1))}
+ // поля: от обводки текста до внутреннего края рамки кнопки, точек
+ const edge=(s,most)=>{const face=s.parentElement.parentElement,shot=s.closest(".shot");
+  let k=+shot.dataset.k;const r=face.getBoundingClientRect();k=r.width/face.clientWidth;
+  const st=parseFloat(s.style.webkitTextStrokeWidth)/2,b=s.parentElement.getBoundingClientRect(),dx=(b.left-r.left)/k,dy=(b.top-r.top)/k;
+  const all=lines(s,k);return{n:all.length,x:Math.min(...all.map(l=>Math.min(l.left+dx,face.clientWidth-l.right-dx)))-st,
+   top:Math.min(...all.map(l=>l.top+dy))-st,low:face.clientHeight-Math.max(...all.map(l=>l.low+dy))-st}};
+ const least={};const keep=(name,v,text)=>{if(!least[name]||v<least[name][0])least[name]=[+v.toFixed(2),text]};
+ for(const s of document.querySelectorAll("[title^='Nav_'] .fit")){if(s.closest("[title=New]"))continue;const e=edge(s);
+  const w=s.closest(".shot").id+": меню «"+s.textContent+"»";keep("меню, сбоку",e.x,w);if(e.x<3)problems.push(w+" — до края "+e.x.toFixed(2))}
+ for(const s of document.querySelectorAll("[title=Odds] [title=Chip] .fit")){const e=edge(s);const w=s.closest(".shot").id+": кнопка «"+s.textContent+"»";
+  if(e.n>1){keep("две строки, сверху",e.top,w);keep("две строки, снизу",e.low,w)}
+  if(e.n>2||(e.n>1&&Math.min(e.top,e.low)<3)||e.x<1)problems.push(w+` — строк ${e.n}, сверху ${e.top.toFixed(2)}, снизу ${e.low.toFixed(2)}, сбоку ${e.x.toFixed(2)}`)}
+ document.body.className="";return{fonts:[],problems,notes,least}})();
 </script>"""
 )
-open(os.path.join(out, "index.html"), "w", encoding="utf-8").write("\n".join(page))
-print(os.path.join(out, "index.html"))
+index = os.path.join(out, "index.html")
+open(index, "w", encoding="utf-8").write("\n".join(page))
+print(index)
+sys.exit(subprocess.run(["node", "scripts/store/shoot.mjs", index, out]).returncode)

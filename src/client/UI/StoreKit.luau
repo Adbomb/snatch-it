@@ -27,6 +27,15 @@ local StoreKit = {}
 
 StoreKit.ROBUX = utf8.char(0xE002)
 
+-- Кнопки слева и разделы ленты, которые они открывают. «Passes» в меню по-русски короче заголовка раздела, поэтому ключ.
+StoreKit.Menu = {
+	{ Id = "offers", Name = "Offers", Icon = "giftbox", Color = "Red", Sections = { "offers", "packs" } },
+	{ Id = "booms", Name = "Booms", Icon = "mega", Color = "Violet", Sections = { "booms" } },
+	{ Id = "traps", Name = "Traps", Icon = "bubble", Color = "Blue", Sections = { "traps" } },
+	{ Id = "passes", Name = Loc.Msg("Store.MenuPasses"), Icon = "crown", Color = "Gold", Sections = { "passes" } },
+	{ Id = "coins", Name = "Coins", Icon = "coins", Color = "Green", Sections = { "coins" } },
+} :: { { Id: string, Name: Loc.Text, Icon: string, Color: string, Sections: { string } } }
+
 local scale = 1
 
 function StoreKit.SetScale(value: number)
@@ -59,14 +68,15 @@ local function image(key: string): string?
 	return if id and id ~= 0 then "rbxassetid://" .. id else nil
 end
 
--- Свечение вокруг прямоугольника: три слоя скруглённых рамок, к краю прозрачнее.
+-- Свечение вокруг прямоугольника: слои скруглённых рамок, к краю прозрачнее; вместе — непрозрачность glow.
+local GLOW = 8 -- слоёв: меньше — видны ступени
 local function halo(parent: Instance, x: number, y: number, w: number, h: number, radius: number, glow: any, z: number)
 	local holder = box(parent, "Halo", x, y, w, h, z)
-	for i, share in { 0.6, 0.35, 0.2 } do
-		local out = glow.Spread * i / 3
+	for i = 1, GLOW do
+		local out = glow.Spread * i / GLOW
 		local ring = box(holder, "Ring", -out, -out, w + 2 * out, h + 2 * out)
 		ring.BackgroundColor3 = glow.Color
-		ring.BackgroundTransparency = 1 - (1 - glow.Transparency) * share
+		ring.BackgroundTransparency = glow.Transparency ^ (1 / GLOW)
 		UI.Corner(ring, radius + out)
 	end
 	return holder
@@ -146,13 +156,16 @@ function StoreKit.Label(
 	h: number,
 	spec: LabelSpec
 ): TextLabel
+	-- место ниже строки — раздвинуть вокруг середины, иначе Roblox ужал бы текст
+	local tall = math.max(h, spec.Text * S.FontLine + 1)
 	local label = UI.Text(parent, "", {
 		Name = spec.Name or "Label",
-		Size = UDim2.fromOffset(w, h),
-		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(w, tall),
+		Position = UDim2.fromOffset(x, y - (tall - h) / 2),
 		AnchorPoint = Vector2.zero,
-		Max = math.max(spec.Text * scale, S.MinText),
-		Min = S.MinText,
+		-- у Roblox эти пределы целые: вверх, иначе 12 стало бы 11.5
+		Max = math.ceil(math.max(spec.Text * scale, S.MinText) * S.FontLine),
+		Min = math.ceil(S.MinText * S.FontLine),
 		Color = spec.Color,
 		Stroke = S.Ink,
 		Thickness = spec.Stroke or S.TextStroke,
@@ -172,7 +185,7 @@ local function chunk(parent: Instance, text: string, size: number, spec: LabelSp
 	local label = UI.Text(parent, "", {
 		Name = spec.Name or "Chunk",
 		Size = UDim2.fromOffset(0, size),
-		TextSize = size,
+		TextSize = size * S.FontLine,
 		AutoX = true,
 		Color = spec.Color,
 		Stroke = S.Ink,
@@ -339,7 +352,7 @@ function StoreKit.Button(
 			chunk(line, look.Price, B.Text, { Text = B.Text, Stroke = B.Stroke, Transparency = faded }).LayoutOrder = 2
 		elseif look.Text then
 			local owned = look.Kind == "Owned"
-			StoreKit.Label(face, look.Text, 1, 1, inner.X - 2, inner.Y - (if owned then 2 else B.Lip), {
+			StoreKit.Label(face, look.Text, 3, 1, inner.X - 6, inner.Y - (if owned then 2 else B.Lip), {
 				Text = if owned then B.Owned.Size else B.Long,
 				Color = if owned then B.Owned.Text else nil,
 				Transparency = faded,
@@ -518,14 +531,15 @@ function StoreKit.Nav(
 	parent: Instance,
 	y: number,
 	height: number,
-	name: string,
+	id: string,
+	name: Loc.Text,
 	icon: string,
 	color: string,
 	onPress: () -> ()
 ): Nav
 	local N = S.Nav
 	local hit = Instance.new("TextButton")
-	hit.Name = "Nav_" .. name
+	hit.Name = "Nav_" .. id
 	hit.Text = ""
 	hit.AutoButtonColor = false
 	hit.BackgroundTransparency = 1
@@ -897,7 +911,7 @@ function StoreKit.Ladder(
 	end
 	local A = L.Art
 	StoreKit.Icon(banner, "arm", S.Banner.Art.X + A.Width / 2, A.Top + A.Icon / 2 + 8, A.Icon, 4, true)
-	StoreKit.Label(banner, "STRENGTH POWER-UP", S.Banner.Title.X, S.Banner.Title.Y, A.Width, L.Title.Height, {
+	StoreKit.Label(banner, "STRENGTH POWER-UP", S.Banner.Title.X, 1, A.Width, L.Title.Height, {
 		Name = "Title",
 		Text = L.Title.Text,
 		Stroke = S.Banner.Title.Stroke,

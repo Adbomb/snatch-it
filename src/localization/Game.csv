@@ -692,6 +692,7 @@ Store.Section,- {1} -,,,- {1} -
 ,Booms,,,Бумы
 ,Traps,,,Ловушки
 ,Passes,,,Навсегда
+Store.MenuPasses,Passes ,,,Бонусы
 ,Coins,,,Монеты
 ,NEW!,,,НОВОЕ!
 ,Checking your passes — try again in a moment,,,"Проверяем твои пропуска, попробуй через пару секунд"
@@ -704,7 +705,7 @@ Store.Section,- {1} -,,,- {1} -
 ,Not available,,,Недоступно
 ,STARTER PACK,,,НАБОР НОВИЧКА
 ,ONCE PER PLAYER!,,,ОДИН РАЗ!
-,"Coins, traps and boost",,,"Монеты, ловушки и усиление"
+,"Coins, traps and boost",,,"Монеты, ловушки, усиление"
 Store.OneByOne,One by one {1},,,По одному {1}
 ,WEEKEND DEAL,,,НАБОР ВЫХОДНЫХ
 ,NEXT DEAL: FRIDAY,,,СНОВА В ПЯТНИЦУ
@@ -781,7 +782,7 @@ StoreOdds.Meter,"Your boss meter in this biome: {1}. Every shot without the boss
 StoreOdds.RuleDepth,Deeper in a zone: luck grows from ×1 at its start to ×{1} at its end. Later zones of a biome are luckier — see the table for each zone.,,,Глубже в зоне: удача растёт от ×1 в начале до ×{1} в конце. Дальние зоны биома удачливее — таблица своя у каждой зоны.
 StoreOdds.RuleMoon,Moon Night: luck ×{1}.,,,Лунная ночь: удача ×{1}.
 StoreOdds.RulePast,"Farther than {1} m: +{2}% luck for every {3} m, up to {4} m.",,,"Дальше {1} м: +{2}% удачи за каждые {3} м, до {4} м."
-StoreOdds.RuleRolls,"Turbo: +{1} m, {2} roll. Mega: best of {3} rolls. Omega: +{4} m and the best of {5} rolls.",,,"Турбо: +{1} м, розыгрыш {2}. Мега: лучший из {3}. Омега: +{4} м и лучший из {5}."
+StoreOdds.RuleRolls,"Turbo: +{1} m, {2} roll. Mega: best of {3} rolls. Omega: +{4} m, best of {5} rolls.",,,"Турбо: +{1} м, розыгрыш {2}. Мега: лучший из {3}. Омега: +{4} м, лучший из {5}."
 ,Boom is free and catches the same monsters,,,Бум бесплатный и ловит тех же монстров
-,Probabilities are rounded; total of displayed individual probabilities may not equal 100%.,,,Вероятности округлены; сумма показанных отдельных вероятностей может не равняться 100%.
+,Probabilities are rounded to 0.01%.,,,Вероятности округлены до 0.01%.
 ,VIP,,,VIP

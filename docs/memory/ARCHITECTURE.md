@@ -1636,7 +1636,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   значки — `assets/store/site` (`scripts/store/site_icons.py`), сверка — `scripts/store/check_products.py`.
 - **Правила:** `Shared/StoreRules` — чистые: включён ли магазин (`On`), виден ли товар, можно ли купить (`CheckBuy`), выдача чека
   вместе с записью номера (`Grant`), множители, выходные; `Force` — подмена для проверок. `Shared/StoreOdds` — шансы страницы Odds,
-  считает теми же функциями `ThrowRules`, что и сервер. Клиент и сервер читают одно и то же.
+  считает теми же функциями `ThrowRules`, что и сервер; `Table` округляет до 0.01 % так, что сходятся строки, столбцы и итог 100 %.
+  Клиент и сервер читают одно и то же.
 - **Сервер:** `Util/ReceiptGate` — приёмник чеков, первый require в Main: чек, пришедший раньше магазина, ждёт;
   `Services/StoreService` — выдача по чеку, окно покупки, пропуска (`UserOwnsGamePassAsync`), регион (`PolicyService`);
   `Services/PerkService` — что действует: сила (`GymService.Gain`), деньги (`IncomeService`), срок вылупления (`ThrowService`), VIP,
@@ -1647,6 +1648,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   ленте, `UI/StoreOddsPage` — шансы, `UI/StoreTile` — плитка силы справа (компьютер). `SnareFxController` — пузырь и танец,
   `VipController` — золотое имя и [VIP] в чате. При выключенном магазине окно открывает прежний `ShopController`.
 - **Проверки:** `check_store.luau` (правила и шансы), `check_store_view.luau` (окно настоящим кодом из экземпляров Lune),
-  `scripts/store/preview.py <папка>` — то же окно страницей для браузера, `sim_pace.luau <прогонов> магазин` — темп с множителями;
+  `scripts/store/preview.py <папка>` — то же окно страницей для браузера и снимки вдвое чётче (`shoot.mjs`): шрифты Roblox вшиты, не
+  загрузился шрифт, вылез текст или мало поле — ошибка вместо снимков; папка — вне репозитория. `sim_pace.luau <прогонов> магазин` — темп с множителями;
   серверные тесты «D143» (`Tests/StoreTests`). В Studio: DevTools `DevStore <userId> <товар | restricted | allowed>` — поддельный
   чек или пропуск тем же кодом; атрибут `DevStoreUi` — «open coins», «odds», «back», «buy Omega», «scroll 300», «close».

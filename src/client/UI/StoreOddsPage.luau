@@ -50,7 +50,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 	local render: () -> ()
 
 	-- первая строка: назад и вкладки видов
-	local y = O.Row / 2 + 2
+	local y = O.Row / 2
 	local backW = 74
 	StoreKit.Chip(page, O.Pad + backW / 2, y, backW, O.Chip, "Back", O.Text, onBack)
 	local tabs: { [string]: (boolean) -> () } = {}
@@ -65,15 +65,15 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 	end
 
 	-- вторая строка: условия выстрела
-	y += O.Row + 4
+	y += O.Row
 	local arrow, zoneW = 34, 92
-	StoreKit.Chip(page, O.Pad + arrow / 2, y, arrow, O.Chip, "−", O.Text, function()
+	StoreKit.Chip(page, O.Pad + arrow / 2, y, arrow, O.Tall, "−", O.Text, function()
 		zone = if zone > 1 then zone - 1 else ThrowRules.Zones
 		render()
 	end)
 	local zoneLabel =
 		StoreKit.Label(page, nil, O.Pad + arrow + 2, y - O.Chip / 2, zoneW - 4, O.Chip, { Text = O.Text + 2 })
-	StoreKit.Chip(page, O.Pad + arrow * 1.5 + zoneW, y, arrow, O.Chip, "+", O.Text, function()
+	StoreKit.Chip(page, O.Pad + arrow * 1.5 + zoneW, y, arrow, O.Tall, "+", O.Text, function()
 		zone = if zone < ThrowRules.Zones then zone + 1 else 1
 		render()
 	end)
@@ -81,11 +81,17 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 	local chipW = (O.Pad + w - left - 2 * O.Gap) / 3
 	local function toggle(i: number, onPress: () -> ()): (TextLabel, (boolean) -> (), GuiObject)
 		local cx = left + (i - 1) * (chipW + O.Gap) + chipW / 2
-		local hit, label, paint = StoreKit.Chip(page, cx, y, chipW, O.Chip, nil, O.Small, function()
+		local hit, label, paint = StoreKit.Chip(page, cx, y, chipW, O.Tall, nil, O.Small, function()
 			onPress()
 			render()
 		end)
 		return label, paint, hit
+	end
+	-- название и значение — на своих строках: в одну они касались бы краёв, а перенос Roblox отрывает «м» от числа
+	local function two(label: TextLabel, value: Loc.Text)
+		label.TextWrapped = true -- без него с «\n» видна только первая строка
+		local text = if type(value) == "string" then Loc.Tr(value) else Loc.Text(value)
+		Loc.Raw(label, (text:gsub(": ", ":\n", 1)))
 	end
 	local depthLabel = toggle(1, function()
 		depth = depth % #O.Depths + 1
@@ -98,7 +104,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 	end)
 
 	-- таблица
-	y += O.Row / 2 + 2
+	y += O.Row / 2 + 4
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "Table"
 	list.BackgroundTransparency = 1
@@ -131,17 +137,16 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 		Loc.Set(zoneLabel, Loc.Msg("Zone.Number", zone))
 		-- выстрел за конец карты всегда ложится в конец последней зоны
 		local place = if extra > 0 then O.Depths[#O.Depths][1] else O.Depths[depth][1]
-		Loc.Set(depthLabel, Loc.Msg("StoreOdds.Depth", Loc.Name(place)))
-		Loc.Set(moonLabel, if moon then "Moon Night: on" else "Moon Night: off")
+		two(depthLabel, Loc.Msg("StoreOdds.Depth", Loc.Name(place)))
+		two(moonLabel, if moon then "Moon Night: on" else "Moon Night: off")
 		moonPaint(moon)
-		Loc.Set(farLabel, Loc.Msg("StoreOdds.Past", O.Metres[metres]))
+		two(farLabel, Loc.Msg("StoreOdds.Past", O.Metres[metres]))
 		farPaint(extra > 0)
 
 		list:ClearAllChildren()
 		local at = 0
-		local columns = #Rarities.Order + 1
-		local nameW = w * O.Name
-		local cellW = (w - nameW) / columns
+		local nameW, totalW = w * O.Name, w * O.Total
+		local cellW = (w - nameW - totalW) / #Rarities.Order
 		local function text(value: Loc.Text?, x: number, width: number, height: number, color: Color3?, side: boolean?)
 			return StoreKit.Label(list, value, x, at, width, height, {
 				Text = O.Small,
@@ -157,18 +162,18 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			f.BackgroundTransparency = if strong then S.Tile.Transparency else O.Even
 			UI.Corner(f, 4)
 		end
-		local function numbers(values: { number })
+		local function numbers(values: { string })
 			for i, value in values do
 				local rarity = Rarities.Order[i]
 				Loc.Raw(
 					text(
 						nil,
 						O.Pad + nameW + (i - 1) * cellW,
-						cellW,
+						if rarity then cellW else totalW,
 						O.Line,
 						if rarity then UITokens.RarityColor(rarity) else nil
 					),
-					StoreOdds.Percent(value)
+					value
 				)
 			end
 		end
@@ -196,30 +201,28 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 				UITokens.RarityColor(rarity)
 			)
 		end
-		text("Total", O.Pad + w - cellW, cellW, O.Line, S.Muted)
+		text("Total", O.Pad + w - totalW, totalW, O.Line, S.Muted)
 		at += O.Line
+		local cells = StoreOdds.Table(odds)
 		for i, item in odds.items do
 			if i % 2 == 0 then
 				band(O.Line, false)
 			end
-			text(item.name, O.Pad, nameW - 4, O.Line, nil, true)
-			local values = table.clone(item.chances)
-			table.insert(values, item.total)
-			numbers(values)
+			text(item.name, O.Pad, nameW, O.Line, nil, true)
+			numbers(cells[i])
 			at += O.Line
 		end
 		band(O.Line, true)
-		text("All monsters", O.Pad, nameW - 4, O.Line, S.Slogan, true)
-		local totals = table.clone(odds.rarities)
-		table.insert(totals, 1)
-		numbers(totals)
+		text("All monsters", O.Pad, nameW, O.Line, S.Slogan, true)
+		numbers(cells[#cells])
 		at += O.Line + 8
 
 		-- босс — отдельный розыгрыш того же выстрела
 		band(O.Line, true)
 		text("Boss, extra roll of the same shot", O.Pad, w * 0.5, O.Line, S.Slogan, true)
-		text(Loc.Msg("StoreOdds.Boss", StoreOdds.Percent(odds.boss)), O.Pad + w * 0.5, w * 0.25, O.Line)
-		text(Loc.Msg("StoreOdds.NoBoss", StoreOdds.Percent(1 - odds.boss)), O.Pad + w * 0.75, w * 0.25, O.Line)
+		local fell, missed = StoreOdds.Pair(odds.boss)
+		text(Loc.Msg("StoreOdds.Boss", fell), O.Pad + w * 0.5, w * 0.25, O.Line)
+		text(Loc.Msg("StoreOdds.NoBoss", missed), O.Pad + w * 0.75, w * 0.25, O.Line)
 		at += O.Line + 4
 		line(Loc.Msg("StoreOdds.Meter", StoreOdds.Percent(meter), StoreOdds.Percent(odds.bossStep)), 2)
 
@@ -235,7 +238,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 				Throw.Distance.Zone,
 				Throw.Distance.ExtraMax
 			),
-			2
+			1
 		)
 		line(
 			Loc.Msg(
@@ -246,10 +249,10 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 				Throw.Kinds.Omega.Metres,
 				ThrowRules.Rolls("Omega")
 			),
-			2
+			1
 		)
 		line("Boom is free and catches the same monsters", 1)
-		line("Probabilities are rounded; total of displayed individual probabilities may not equal 100%.", 2, S.Muted)
+		line("Probabilities are rounded to 0.01%.", 1, S.Muted)
 		list.CanvasSize = UDim2.fromOffset(0, at + S.List.Bottom)
 	end
 	render()

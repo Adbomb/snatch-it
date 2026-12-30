@@ -231,7 +231,7 @@ local function build(size: Vector2, scale: number, state: any): any
 end
 
 local PHONE = roblox.Vector2.new(667 - 22, 375 - 22)
-local DESK = roblox.Vector2.new(690, 530)
+local DESK = S.Size
 
 local function sections(feed: any): string
 	local out = {}
@@ -445,8 +445,8 @@ do
 		end
 		presses[chip("Omega")]()
 		check(
-			has("48.600%") or has("48.6%") or textOf(page):find("48.6", 1, true) ~= nil,
-			"Omega, зона 4: Редкий 48.6"
+			has("6.45%") and has("48.64%") and has("35.53%") and has("9.38%"),
+			"Omega, зона 4: «все монстры» с двумя знаками"
 		)
 		check(has("100%"), "сумма 100 %")
 		presses[chip("−")]()
@@ -455,12 +455,12 @@ do
 			presses[chip("+")]()
 		end
 		check(has("Zone 12"), "до зоны 12")
-		presses[chip("Lands: Middle")]()
-		check(has("Lands: End"), "глубина")
-		presses[chip("Moon Night: off")]()
-		check(has("Moon Night: on"), "лунная ночь")
-		presses[chip("Past the end: 0 m")]()
-		check(has("Past the end: 100 m"), "метры за концом")
+		presses[chip("Lands:\nMiddle")]()
+		check(has("Lands:\nEnd"), "глубина")
+		presses[chip("Moon Night:\noff")]()
+		check(has("Moon Night:\non"), "лунная ночь")
+		presses[chip("Past the end:\n0 m")]()
+		check(has("Past the end:\n100 m"), "метры за концом")
 		for _ = 1, 3 do
 			presses[chip("+")]()
 		end
@@ -582,25 +582,38 @@ local function dump(object: any): any
 end
 if process.args[1] then
 	local shots = {}
-	local NAV = {
-		{ "Offers", "giftbox", "Red" },
-		{ "Booms", "mega", "Violet" },
-		{ "Traps", "bubble", "Blue" },
-		{ "Passes", "crown", "Gold" },
-		{ "Coins", "coins", "Green" },
-	}
-	local function shot(name: string, size: Vector2, scale: number, ru: boolean, on: number, section: string?)
+	local shot
+	function shot(
+		id: string,
+		size: Vector2,
+		scale: number,
+		ru: boolean,
+		on: number,
+		section: string,
+		tall: boolean?,
+		zone: number?
+	)
 		russian = ru
 		local made = build(size, scale, view())
+		local ends = made.window.BodySize.Y
 		if section == "odds" then
 			made.list.Visible = false
-			StoreOddsPage.Build(
+			local page = StoreOddsPage.Build(
 				made.window.Body,
 				made.window.BodySize,
-				{ zone = 4, moon = false, meters = {} },
+				{ zone = zone or 4, moon = zone ~= nil, meters = {} },
 				function() end
 			)
+			for _, d in page:GetDescendants() do -- вкладка Omega — как в промпте владельца
+				if d.ClassName == "TextButton" and textOf(d) == tr("Omega") then
+					presses[d]()
+					break
+				end
+			end
+			local rows = page:FindFirstChild("Table")
+			ends = rows.Position.Y.Offset + rows.CanvasSize.Y.Offset
 		else
+			ends = made.feed.Height
 			for _, one in made.feed.Sections do
 				if one.Id == section then
 					local most = made.feed.Height - made.window.BodySize.Y
@@ -611,34 +624,46 @@ if process.args[1] then
 		end
 		local column = StoreKit.Box(made.root, "Nav", 0, 0, S.Nav.Width, size.Y, 3)
 		local height = math.min(S.Nav.Height, (size.Y - 4 * S.Nav.Gap) / 5)
-		for i, one in NAV do
+		for i, one in StoreKit.Menu do
 			local nav = StoreKit.Nav(
 				column,
 				(i - 1) * (height + S.Nav.Gap),
 				height,
-				one[1],
-				one[2],
-				one[3],
+				one.Id,
+				one.Name,
+				one.Icon,
+				one.Color,
 				function() end
 			)
 			nav.SetOn(i == on)
 			nav.SetNew(i == 1)
 		end
-		table.insert(shots, { name = name, scale = scale, w = size.X, h = size.Y, tree = dump(made.root) })
+		if tall then -- окно такой высоты, что листать нечего
+			return shot(id, roblox.Vector2.new(size.X, size.Y - made.window.BodySize.Y + ends), scale, ru, on, section)
+		end
+		table.insert(shots, { name = id, scale = scale, w = size.X, h = size.Y, tree = dump(made.root) })
 	end
-	shot("Компьютер", DESK, 1.6, false, 1, "offers")
+	shot("pc_offers", DESK, 1.6, false, 1, "offers")
+	shot("pc_odds", DESK, 1.6, false, 5, "odds")
+	shot("pc_all", DESK, 1.6, false, 1, "offers", true)
 	local WHERE = { offers = 1, packs = 1, booms = 2, traps = 3, passes = 4, coins = 5, odds = 5 }
 	for _, id in { "offers", "packs", "booms", "traps", "passes", "coins", "odds" } do
-		shot("Телефон — " .. id, PHONE, 1, false, WHERE[id], id)
+		shot("phone_en_" .. id, PHONE, 1, false, WHERE[id], id)
+		shot("phone_ru_" .. id, PHONE, 1, true, WHERE[id], id)
 	end
-	for _, id in { "offers", "packs", "booms", "traps", "passes", "coins", "odds" } do
-		shot("Телефон, русский — " .. id, PHONE, 1, true, WHERE[id], id)
+	for _, id in { "offers", "odds" } do
+		local name = if id == "odds" then "odds_all" else "all"
+		shot("phone_en_" .. name, PHONE, 1, false, WHERE[id], id, true)
+		shot("phone_ru_" .. name, PHONE, 1, true, WHERE[id], id, true)
+	end
+	for _, ru in { false, true } do -- последняя зона: видна и третья кнопка, метры за концом карты
+		shot("phone_" .. (if ru then "ru" else "en") .. "_odds_zone12", PHONE, 1, ru, 5, "odds", false, 12)
 	end
 	russian = false
 	refresh()
 	local tile = layer:FindFirstChild("StoreTile"):FindFirstChild("Tile")
 	tile.AnchorPoint, tile.Position = roblox.Vector2.one / 2, roblox.UDim2.fromScale(0.5, 0.5)
-	table.insert(shots, { name = "Плитка", scale = 1, w = 260, h = 220, tree = dump(tile) })
+	table.insert(shots, { name = "tile", scale = 1, text = 1.6, w = 200, h = 180, tree = dump(tile) })
 	fs.writeFile(process.args[1], serde.encode("json", shots))
 end
 

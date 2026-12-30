@@ -47,15 +47,6 @@ local ASK = { Tries = 6, First = 2 } -- цена: попыток и первая
 local RESIZE = 0.25 -- секунд после последней смены размера экрана — тогда открытое окно собирается заново
 local ZONE = "StoreZone" -- пустой слой: его размер — безопасная зона экрана (вырез телефона)
 
--- Кнопки слева и разделы ленты, которые они открывают.
-local NAV = {
-	{ Id = "offers", Name = "Offers", Icon = "giftbox", Color = "Red", Sections = { "offers", "packs" } },
-	{ Id = "booms", Name = "Booms", Icon = "mega", Color = "Violet", Sections = { "booms" } },
-	{ Id = "traps", Name = "Traps", Icon = "bubble", Color = "Blue", Sections = { "traps" } },
-	{ Id = "passes", Name = "Passes", Icon = "crown", Color = "Gold", Sections = { "passes" } },
-	{ Id = "coins", Name = "Coins", Icon = "coins", Color = "Green", Sections = { "coins" } },
-}
-
 local StoreController = {}
 
 type Place = { Key: string, Scale: number, Pos: Vector2, Size: Vector2 }
@@ -201,7 +192,7 @@ end
 -- Лента едет к разделу id кнопки слева.
 local function go(id: string)
 	closeOdds()
-	for _, spec in NAV do
+	for _, spec in StoreKit.Menu do
 		if spec.Id == id then
 			for _, section in spec.Sections do
 				local head = sectionHead(section)
@@ -245,7 +236,7 @@ local function buildNav()
 	local headLeft = N.Width + N.Space + S.Window.Border + S.Head.Pad
 	window.Shift(if right > headLeft and bottom > 0 then right - headLeft + S.Head.TopbarGap else 0)
 	local shown = {}
-	for _, spec in NAV do
+	for _, spec in StoreKit.Menu do
 		for _, section in spec.Sections do
 			if sectionHead(section) then
 				table.insert(shown, spec)
@@ -259,6 +250,7 @@ local function buildNav()
 			column,
 			top + (i - 1) * (height + N.Gap),
 			height,
+			spec.Id,
 			spec.Name,
 			spec.Icon,
 			spec.Color,
@@ -473,7 +465,7 @@ local function frameStep(dt: number)
 					id = one.Id
 				end
 			end
-			for _, spec in NAV do
+			for _, spec in StoreKit.Menu do
 				if table.find(spec.Sections, id) then
 					light(spec.Id)
 				end
