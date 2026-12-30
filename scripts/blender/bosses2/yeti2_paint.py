@@ -238,9 +238,9 @@ def pelt(q):
     return ramp("fur", v)
 
 
-def undercoat(q):
-    """Мех под клоками: глубокий, синий, штрихи вниз."""
-    v = 0.47 + 0.05 * noise(q.p, 1.0, 5) + 0.07 * q.n[:, 2] - q.m.get("dim", 0) + 0.6 * q.m.get("cap", 0) * step(-q.n[:, 2], 0.3, 0.8)  # срез руки снизу виден в замахе: он светлый
+def undercoat(q, more=0.0):
+    """Мех под клоками: глубокий, синий, штрихи вниз; more — светлее на столько."""
+    v = 0.47 + more + 0.05 * noise(q.p, 1.0, 5) + 0.07 * q.n[:, 2] - q.m.get("dim", 0) + 0.6 * q.m.get("cap", 0) * step(-q.n[:, 2], 0.3, 0.8)  # срез руки снизу виден в замахе: он светлый
     flat = np.stack([q.n[:, 1], -q.n[:, 0]], -1)
     x = (q.p[:, :2] * flat).sum(1) / np.maximum(np.hypot(*flat.T), 0.2)
     y = np.where(np.abs(q.n[:, 2]) > 0.7, q.p[:, 1], -q.p[:, 2])
@@ -358,6 +358,9 @@ def fire(p):
     return best, rel
 
 
+LAP = (799, 804)  # строки листа, где ядро туловища под поясом становится мехом
+
+
 def core(q):
     """Дно щелей: у трещины — белое пламя, дальше синий отсвет, в остальных щелях темно."""
     d, rel = fire(q.p)
@@ -367,6 +370,7 @@ def core(q):
         col = mix(col, S.rgb("34475A"), step(v, 0.3, 0.06))
     else:  # спина и поясница: вдали от трещин под мехом камень, а не синяя дыра
         col = mix(col, S.rgb("2C3B4B"), step(q.c, 1530, 1580) * step(v, 0.3, 0.1))
+        col = mix(col, undercoat(q, 0.13), step(q.r, *LAP))  # под поясом — мех: во сне и в поклоне спина уходит вперёд и открывает низ ядра
     return col
 
 
@@ -599,6 +603,10 @@ def after(obj, a):
     img.pixels.foreach_set(image.ravel())
     img.update()
     img.pack()  # иначе в сохранённой сцене картинка пустая
+    lap = GROUND - LAP[0]
+    for f in me.polygons:  # мех под поясом не светится, как остальное ядро
+        if keys[f.material_index] == "core" and a.face_groups[f.index] == "Torso" and max(me.vertices[i].co.z for i in f.vertices) < (lap + 8) * KP:
+            f.material_index = keys.index("furD")
     for k, mat in zip(keys, a.materials):
         nt = mat.node_tree
         at = nt.nodes.new("ShaderNodeAttribute")
