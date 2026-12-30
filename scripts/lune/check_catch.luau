@@ -262,7 +262,8 @@ end
 section("запас в профиле")
 local lov = CatchRules.Normalize({ Turbo = 3, Mega = 1e9, Boom = 5, Ultra = 2, L1 = { Boom = 4 }, X = 1 })
 check(lov.Turbo == 3, "Турбо на месте")
-check(lov.Mega == Catch.MaxStock, "сверх запаса — 9")
+check(lov.Mega == Catch.MaxStored, "мусорное число — не больше предела записи (D143)")
+check(CatchRules.Normalize({ Turbo = 19 }).Turbo == 19, "купленное за Robux сверх 9 цело (D143)")
 check(
 	lov.Boom == nil and lov.Ultra == nil and lov.L1 == nil and lov.X == nil,
 	"Бум, чужие виды и прежние уровни убраны"

@@ -221,8 +221,8 @@ end
 print("Окно «Защита»")
 local D = GameConfig.Defense
 check(
-	DefenseRules.Types[1] == "Door" and #DefenseRules.Types == 5,
-	"усиленная дверь — первой, видов пять"
+	DefenseRules.Types[1] == "Door" and #DefenseRules.Types - #DefenseRules.Paid == 5,
+	"усиленная дверь — первой, видов за монеты пять"
 )
 check(DefenseRules.Price(D, "Door", 1) == 200, "цена двери прежняя: 200 на уровне 1")
 check(

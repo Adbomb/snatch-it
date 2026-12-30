@@ -49,6 +49,7 @@ return {
 		Boom = { Metres = 0, Rolls = 1 },
 		Turbo = { Metres = 50, Rolls = 1 },
 		Mega = { Metres = 0, Rolls = 2 },
+		Omega = { Metres = 50, Rolls = 5 }, -- D143: только за Robux
 	},
 
 	-- Удача по глубине: глубина — доля пути между отметками зоны приземления (0 — у начала зоны, 1 — у конца).

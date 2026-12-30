@@ -9,6 +9,8 @@
 -- MorningSeconds. Итог — медиана 60 прогонов.
 -- Запуск: lune run scripts/lune/sim_pace.luau [прогонов] [старый]. «старый» — без робота, как до D136: в каждую Судную ночь
 -- с шансом 20 % теряет лучшего монстра музея. Код 1 — темп разошёлся с целью больше чем на треть.
+-- Магазин (D143): lune run scripts/lune/sim_pace.luau <прогонов> магазин — темп с каждым Strength Power-Up и ×16 вместе с
+-- ×2 Money, пропуска куплены с первой минуты; сверка с числами владельца. Код 1 — разошлось больше чем на 15 %.
 
 local process = require("@lune/process")
 local Env = require("./env")
@@ -23,6 +25,7 @@ local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 
 local RUNS = tonumber(process.args[1]) or 60
 local ROBOT = process.args[2] ~= "старый"
+local STORE = process.args[2] == "магазин"
 local STEP = 5 -- шаг времени, с
 local SHOT, IDLE, SPREAD, BLIND = 28, 0.1, 0.09, 0.08
 local PACK_SHARE, PACK_MINUTES, LOSS = 0.1, 4, 0.2
@@ -36,7 +39,8 @@ local function gauss(): number
 	return math.sqrt(-2 * math.log(1 - math.random())) * math.cos(2 * math.pi * math.random())
 end
 
-local function run(): any
+-- times — множитель силы, money — множитель дохода (D143); 1 — без покупок.
+local function run(times: number, money: number): any
 	local out = { zone = {}, power = {}, dumbbell = {}, museum = {}, boss = nil }
 	local coins, strength, dumbbell, museum = 0, 0, 1, 1
 	local shown: { any } = {} -- экспонаты: { income, rarity, hatch — когда вылупится }
@@ -63,10 +67,12 @@ local function run(): any
 			income += if t >= e.hatch then e.income else 0
 			bonus += Progression.MuseumPower.Rarity[e.rarity]
 		end
+		local plainIncome = income -- утренние деньги пропуск не удваивает
+		income *= money
 		t += STEP
 		coins += income * STEP
 		-- качается: половина времени без простоя
-		local second = Progression.Dumbbell.Power[dumbbell] * (1 + math.min(bonus, cap))
+		local second = Progression.Dumbbell.Power[dumbbell] * (1 + math.min(bonus, cap)) * times
 		strength += second * STEP * (1 - IDLE) / 2
 		local minute = t / 60
 		local reach = ThrowRules.ReachZone(strength)
@@ -110,7 +116,7 @@ local function run(): any
 			local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
 			local luck = ThrowRules.Luck(depth, stage, extra, GameTime.At(from + t).phase == "Night")
 			local rarity = ThrowRules.RollCreature(biome, luck, stage, math.random(), plain)
-			if ThrowRules.Rolls(kind) == 2 then
+			for _ = 2, ThrowRules.Rolls(kind) do
 				rarity = ThrowRules.Better(rarity, ThrowRules.RollCreature(biome, luck, stage, math.random(), plain))
 			end
 			local won, meter = ThrowRules.BossStep(meters[biome], math.random(), stage)
@@ -142,7 +148,7 @@ local function run(): any
 			if ROBOT then
 				local best = GameConfig.Neighbor.Monsters[1]
 				keep(math.floor(ThrowRules.RarityIncome(reach, best) + 0.5), best, t)
-				coins += income * GameConfig.Raid.MorningSeconds
+				coins += plainIncome * GameConfig.Raid.MorningSeconds
 			elseif math.random() < LOSS and #shown > 0 then
 				table.remove(shown, 1)
 			end
@@ -154,10 +160,12 @@ local function run(): any
 	return out
 end
 
-math.randomseed(20261224)
 local runs = {}
-for i = 1, RUNS do
-	runs[i] = run()
+local function play(times: number, money: number)
+	math.randomseed(20261224)
+	for i = 1, RUNS do
+		runs[i] = run(times, money)
+	end
 end
 local function median(pick): number?
 	local list = {}
@@ -171,6 +179,41 @@ end
 local function show(x: number?): string
 	return if x then ("%3d"):format(math.floor(x + 0.5)) else "  —"
 end
+
+if STORE then
+	-- владелец (D143): сила дошла до зоны 12, минуты
+	local PLAN = { { 1, 1, 200 }, { 2, 1, 149 }, { 4, 1, 112 }, { 8, 1, 94 }, { 16, 1, 77 }, { 16, 2, 62 } }
+	local worst = 0
+	print(
+		("Темп с магазином: %d прогонов, медиана, минуты до зоны 12"):format(
+			RUNS
+		)
+	)
+	for _, row in PLAN do
+		play(row[1], row[2])
+		local power = median(function(r)
+			return r.power[ThrowRules.Zones]
+		end)
+		local first = median(function(r)
+			return r.zone[ThrowRules.Zones]
+		end)
+		local off = if power then power / row[3] - 1 else math.huge
+		worst = math.max(worst, math.abs(off))
+		print(
+			("%s сила ×%d, деньги ×%d: сила дошла %s, у владельца %d (%+.0f %%); первое падение %s"):format(
+				if math.abs(off) <= 0.15 then "ок  " else "МИМО",
+				row[1],
+				row[2],
+				show(power),
+				row[3],
+				off * 100,
+				show(first)
+			)
+		)
+	end
+	process.exit(if worst > 0.15 then 1 else 0)
+end
+play(1, 1)
 
 print(("Темп: %d прогонов, медиана, минуты"):format(RUNS))
 print("зона | первое падение | сила дошла")

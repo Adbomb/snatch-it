@@ -41,6 +41,12 @@ function CatchRules.IsFree(kind: any): boolean
 	return kind == Catch.Free
 end
 
+-- Показывать ли вид игроку: бесплатный и те, что продаются за монеты, — всегда; остальные (Omega, D143) — пока есть в
+-- запасе.
+function CatchRules.Shown(lovibums: any, kind: string): boolean
+	return CatchRules.IsFree(kind) or Catch.KindPrice[kind] ~= nil or CatchRules.Stock(lovibums, kind) > 0
+end
+
 -- Цена набора (Catch.PerBuy штук) вида kind для игрока, чья сила достаёт до зоны zone (ThrowRules.ReachZone); дальше
 -- последней зоны таблицы — её цена. nil — вид не продаётся (Бум, неизвестный) или zone не число.
 function CatchRules.Price(zone: any, kind: any): number?
@@ -91,15 +97,15 @@ function CatchRules.CheckBuy(zone: any, kind: any, seen: any, coins: any, lovibu
 	return price, nil
 end
 
--- Запас Ловибумов из профиля в порядке: только продаваемые виды, целые 1…MaxStock (остальное — убрать). Меняет таблицу
--- на месте и возвращает её; не таблица — новая пустая.
+-- Запас Ловибумов из профиля в порядке: виды, кроме бесплатного, целые 1…MaxStored (остальное — убрать): купленное за Robux
+-- лежит сверх предела покупки за монеты (D143). Меняет таблицу на месте и возвращает её; не таблица — новая пустая.
 function CatchRules.Normalize(lovibums: any): { [string]: number }
 	local out = if type(lovibums) == "table" then lovibums else {}
 	for kind, n in out do
-		if Catch.KindPrice[kind] == nil or not CatchRules.IsWhole(n) or n <= 0 then
+		if CatchRules.IsFree(kind) or not CatchRules.IsKind(kind) or not CatchRules.IsWhole(n) or n <= 0 then
 			out[kind] = nil
-		elseif n > Catch.MaxStock then
-			out[kind] = Catch.MaxStock
+		elseif n > Catch.MaxStored then
+			out[kind] = Catch.MaxStored
 		end
 	end
 	return out

@@ -143,6 +143,8 @@ GameConfig.Defense = {
 		Top = MuseumSet.Defense.RobotTop,
 	},
 	Snare = { Radius = MuseumSet.Defense.Snare, Seconds = 10 }, -- 10 с — D37
+	Bubble = { Radius = MuseumSet.Defense.Snare, Seconds = 5 }, -- ловушки за Robux (D143): радиус — как у капкана
+	Disco = { Radius = MuseumSet.Defense.Snare, Seconds = 5 },
 	Tick = 0.2, -- как часто сервер проверяет воров у устройств
 	-- путь вора за такт длиннее (стадов) и переносил сервер — это перенос: устройства смотрят только точку; без переноса
 	-- сервером (прыжок, телепорт) — проверяется путь (D52)

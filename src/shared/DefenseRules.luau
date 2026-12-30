@@ -11,6 +11,9 @@
 -- сохранённый уровень музея игрока, ничего не удаляется.
 -- D127 п. 7: отмычка стоит как дверь того же уровня (LockpickPrice); чьи музеи она откроет — LockpickFits.
 -- Ширина ловушки и капкана — под радиус срабатывания (ModelScale): модель и образец расстановки берут её отсюда.
+-- D143: Bubble Trap и Disco Trap — купленные за Robux (Paid): основа — капкан; запас — в записи магазина (store.traps, вид →
+-- штук), годится музею любого уровня, не продаётся и мест не занимает, пока не стоит. Никого не поймала — вернулась
+-- (SettlePaid), поймала — потрачена (installed[вид].used).
 -- Расстановка пальцем: какое касание короткое (TouchDown / TouchMove / TouchUp) и точка пола под ним (FloorSpot).
 -- Причины отказа — английский текст или Loc.Msg (D105). Зависит от переданного конфига (GameConfig.Defense) и Loc.
 
@@ -19,7 +22,14 @@ local Loc = require(script.Parent.Loc)
 local DefenseRules = {}
 
 -- Порядок — как в окне «Защита»: стальная дверь первой (D119).
-DefenseRules.Types = { "Door", "Trap", "Laser", "Robot", "Snare" }
+DefenseRules.Types = { "Door", "Trap", "Laser", "Robot", "Snare", "Bubble", "Disco" }
+
+-- Ловушки за Robux (D143): цены в монетах у них нет.
+DefenseRules.Paid = { "Bubble", "Disco" }
+
+function DefenseRules.IsPaid(kind: any): boolean
+	return table.find(DefenseRules.Paid, kind) ~= nil
+end
 
 DefenseRules.Names = {
 	Trap = "Trap",
@@ -27,6 +37,8 @@ DefenseRules.Names = {
 	Door = "Steel Door",
 	Robot = "Robo-Guard",
 	Snare = "Snap Trap",
+	Bubble = "Bubble Trap",
+	Disco = "Disco Trap",
 }
 
 -- Что делает — строка в окне «Защита» (D126 п. 6): устройства и отмычка (Lockpick). Числа — как в GameConfig.Defense.
@@ -36,17 +48,27 @@ DefenseRules.About = {
 	Laser = "Hurts a thief, sounds an alarm",
 	Robot = "Hits thieves. Breaks after 8 hits",
 	Lockpick = "Opens a door quietly in 5 s",
+	Bubble = "A thief floats in a bubble for 5 s",
+	Disco = "A thief has to dance for 5 s",
 }
 
 -- Как ставится (D46): свободно на полу или на фиксированное место.
-DefenseRules.Placement = { Trap = "Free", Robot = "Free", Snare = "Free", Door = "Fixed", Laser = "Fixed" }
+DefenseRules.Placement = {
+	Trap = "Free",
+	Robot = "Free",
+	Snare = "Free",
+	Bubble = "Free",
+	Disco = "Free",
+	Door = "Fixed",
+	Laser = "Fixed",
+}
 
 function DefenseRules.IsType(value: any): boolean
 	return type(value) == "string" and DefenseRules.Names[value] ~= nil
 end
 
 -- Радиус срабатывания, под который нарисованы модель (World/Models/Defense) и образец (UITokens.Defense.Ghost).
-local DRAWN: { [string]: number } = { Trap = 2, Snare = 1.6 }
+local DRAWN: { [string]: number } = { Trap = 2, Snare = 1.6, Bubble = 1.6, Disco = 1.6 }
 
 -- Во сколько раз устройство шире нарисованного (по x и z; высота прежняя): ловушка и капкан — по радиусу
 -- срабатывания, остальные — как нарисованы.
@@ -595,6 +617,26 @@ function DefenseRules.PathDistance(center: Vector3, from: Vector3?, to: Vector3)
 	local len2 = dx * dx + dz * dz
 	local t = if len2 > 1e-9 then math.clamp(((cx - ax) * dx + (cz - az) * dz) / len2, 0, 1) else 0
 	return math.sqrt((ax + dx * t - cx) ^ 2 + (az + dz * t - cz) ^ 2)
+end
+
+-- Ловушки за Robux из installed — обратно в запас traps, кроме сработавших (used). Не зависит от времени: утром, при выходе
+-- хозяина и при входе после падения сервера. Возвращает, сколько вернулось.
+function DefenseRules.SettlePaid(installed: any, traps: { [string]: number }): number
+	local returned = 0
+	if type(installed) ~= "table" then
+		return 0
+	end
+	for _, kind in DefenseRules.Paid do
+		local entry = installed[kind]
+		if entry then
+			if not entry.used then
+				traps[kind] = (traps[kind] or 0) + 1
+				returned += 1
+			end
+			installed[kind] = nil
+		end
+	end
+	return returned
 end
 
 -- Установленное устройство списано при установке и привязано к Судной ночи круга cycle (data.defense.installed).

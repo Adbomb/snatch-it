@@ -24,10 +24,14 @@ return {
 	tutorial = { step = "Intro" },
 	-- Выстрел (D75, D121, D122): record — рекорд дальности, м; bosses — Z<биом> → сколько поймано; bossZone — Z<биом> →
 	-- лучшая зона трассы, где пойман босс (доход на крыше); bossMeter — Z<биом> → счётчик 0…1 до верного босса; roof —
-	-- биом босса на крыше; lovibums — запас { Turbo, Mega } (Shared/CatchRules; Бум бесплатный); autoSell — фильтр
+	-- биом босса на крыше; lovibums — запас { Turbo, Mega, Omega } (Shared/CatchRules; Бум бесплатный); autoSell — фильтр
 	-- авто-продажи { below = доход/с } или пусто (DataService.Throw проверяет запись). Записи items — с зоной поимки zone (доход, D122) и
 	-- редкостью особи rarity (D100; пусто — редкость вида).
 	throw = { record = 0, bosses = {}, bossZone = {}, bossMeter = {}, lovibums = {} },
+	-- Магазин за Robux (D143, Shared/StoreRules): receipts — номера последних чеков; starter — Starter Pack куплен; boost —
+	-- секунд ×2 денег осталось; party — секунд своего праздника осталось (недоигранное при входе уходит в boost); traps —
+	-- запас ловушек { Bubble, Disco } (годятся музею любого уровня); seen — неделя, когда игрок смотрел набор выходных. Пропуска здесь не хранятся — их каждый вход спрашивают у Roblox.
+	store = { receipts = {}, starter = false, boost = 0, party = 0, traps = {}, seen = 0 },
 	-- Настройки игрока (D80): музыка и звуки — вкл., «Меньше вспышек» и «Меньше тряски» — выкл. Ключи этой таблицы — весь список
 	-- настроек, которые клиент может менять (Services/SettingsService, DataService.SetSetting); значения — только boolean.
 	Settings = { Music = true, Sounds = true, LessFlashes = false, LessShake = false },

@@ -36,7 +36,12 @@ return {
 	CoinsText = 22,
 	MinText = 12, -- мельче текст не сжимается
 	Turn = 0.35, -- оборотов превью в секунду
-	KindColor = { Boom = Color3.fromHex("FFC21A"), Turbo = Color3.fromHex("5AC8FF"), Mega = Color3.fromHex("C482FF") },
+	KindColor = {
+		Boom = Color3.fromHex("FFC21A"),
+		Turbo = Color3.fromHex("5AC8FF"),
+		Mega = Color3.fromHex("C482FF"),
+		Omega = Color3.fromHex("FF5C8A"),
+	},
 	BuyWait = 1.5, -- секунд: после «Купить» ждём ответа сервера, повторное нажатие не шлём
 	-- таблица шансов: Zones — ширина столбца «Zones»; Columns — доли ширины группы под Обычный, Редкий, Эпический,
 	-- Легендарный (по длине слова); GroupHead, RarityHead — высота двух строк шапки, не больше HeadShare высоты таблицы

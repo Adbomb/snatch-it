@@ -42,7 +42,11 @@ Remotes.Names = {
 	ThrowFlight = "ThrowFlight",
 	-- D55: магазин Ловибумов, поимка, обучение
 	ShopAction = "ShopAction", -- клиент → сервер: ("Buy", вид, цена, которую вижу) — набор из 3 (D61, D121) | ("Open")
-	LovibumsChanged = "LovibumsChanged", -- сервер → владельцу: { lovibums = { Turbo?, Mega? }, coins, open, reason? }
+	LovibumsChanged = "LovibumsChanged", -- сервер → владельцу: { lovibums = { Turbo?, Mega?, Omega? }, coins, open, reason? }
+	-- D143: магазин за Robux (Services/StoreService). Количество и цену клиент не шлёт — только ключ товара (Config/Store)
+	StoreAction = "StoreAction", -- клиент → сервер: ("Buy", ключ) | ("Open") | ("Seen") — набор выходных просмотрен
+	StoreChanged = "StoreChanged", -- сервер → владельцу: { passes, starter, boost, traps, seen, random, meters }
+	StoreBought = "StoreBought", -- сервер → владельцу: { key, got = { { what, n } } } — покупка дошла
 	CatchAction = "CatchAction", -- клиент → сервер: ("Throw", вид, точка прилёта Vector3, время отпускания) | ("Leave")
 	CatchState = "CatchState", -- сервер → ловящему: { state, boss, slot, uid, since, throws, max, face, … } | nil
 	CatchEffect = "CatchEffect", -- сервер → игрокам рядом: { kind = "Throw" | "Result" | …, … } (видят все рядом)

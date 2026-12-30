@@ -719,6 +719,34 @@ UITokens.Defense = {
 		Trap = Vector3.new(2.4, 0.6, 2.4),
 		Robot = Vector3.new(2.4, 5.8, 1.8),
 		Snare = Vector3.new(1.9, 0.6, 1.9),
+		Bubble = Vector3.new(2.4, 0.6, 2.4),
+		Disco = Vector3.new(2.4, 0.6, 2.4),
+	},
+	-- Ловушки за Robux у всех на экране (D143, Controllers/SnareFxController). Пузырь: насколько поднят вор, качание и
+	-- поворот; диско: цвета плиток, смена не чаще 3 раз в секунду (Period), «Less Flashes» — не меняются
+	Bubble = {
+		Lift = 3.2, -- стадов
+		Rise = 0.5, -- секунд до верха и обратно
+		Bob = 0.35, -- стадов
+		BobPeriod = 2.4, -- секунд
+		Turn = 24, -- градусов: покачивание вокруг своей оси
+		Size = 8.4, -- поперечник пузыря
+		Color = Color3.fromHex("BFEFFF"),
+		Transparency = 0.62,
+	},
+	Disco = {
+		Colors = {
+			Color3.fromHex("FF4FD8"),
+			Color3.fromHex("FFE14D"),
+			Color3.fromHex("3FE0FF"),
+			Color3.fromHex("8DF04A"),
+			Color3.fromHex("B98AFF"),
+		},
+		Period = 0.4, -- секунд между сменами цвета
+		LampUp = 4, -- свет — выше корня вора на столько, стадов
+		Spin = 60, -- градусов в секунду: шар над площадкой
+		Light = { Range = 16, Brightness = 2.2 }, -- свет под шаром, пока вор танцует
+		Off = Color3.fromHex("3A3D46"), -- сработавшая ловушка
 	},
 	GhostOk = Color3.fromHex("5BEA72"),
 	GhostBad = Color3.fromHex("FF5A5A"),
@@ -739,6 +767,7 @@ UITokens.Defense = {
 }
 
 UITokens.Shop = require(script.Parent.UITokensShop)
+UITokens.Store = require(script.Parent.UITokensStore) -- магазин за Robux (D143)
 
 -- Мини-игра поимки «Ловибум» (D55, от первого лица): кольца вокруг существа, 3D-Ловибум внизу по центру (берут и
 -- смахивают вверх), справа внизу — выбор вида (запас каждого), слева вверху — «Уйти», вверху — имя, шанс, броски.
