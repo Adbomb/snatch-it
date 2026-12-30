@@ -2,7 +2,7 @@
 
 Камера — на высоте глаз игрока, в три четверти; каждый удар — дважды: спереди и сбоку. Кадры рисует
 scripts/blender/bosses2/sphinx2_motion_show.py, здесь — сцена (json) и сборка: ролик MP4 без звука или лист кадров.
-Запуск: python scripts/bosses2/sphinx_film.py scene <клипы.json> <сцена.json>            — клипы из sphinx_moves.py --show
+Запуск: python scripts/bosses2/sphinx_film.py scene <клипы.json> <сцена.json> [fixed]    — клипы из sphinx_moves.py --show; fixed — короткий показ
         python scripts/bosses2/sphinx_film.py film <сцена.json> <папка кадров> <ролик.mp4>
         python scripts/bosses2/sphinx_film.py sheet <сцена.json> <папка кадров> <лист.jpg> <отрывок…>
 Устройство — по образцу brute_film.py (копия: чужой файл правит другой чат).
@@ -20,6 +20,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sphinx_body import Sphinx, exp, log, pack, smooth  # noqa: E402
 from fist_rig import mat  # noqa: E402
+from sphinx_moves import DOWN_AT  # noqa: E402
 
 RATE = 30
 FADE = 0.18  # переход между клипами, с — как BossAnim
@@ -45,14 +46,28 @@ PLAN = [
     ("sleep", "sleep_idle", 0, 0, "l", "Сон"),
     ("wake", "wake", 0, 0.7, "q", "Просыпается и встаёт"),
 ]
+# короткий показ исправленного (D142 п. 16), до 25 с
+FIXED = [
+    ("wings", "idle_wings", 0, 0, "v", "Крылья: перья ходят веером, слой по слою"),
+    ("doze", "fall_asleep", 0.2, 0, "q", "Засыпает: 1,6 с — лежит, глаза закрыты"),
+    ("sleep", "sleep_idle", 0, 0, "q", "Сон: крылья и хвост дотягиваются"),
+    ("wake", "wake", 0, 0.2, "q", "Просыпается и встаёт: 2,4 с"),
+    ("victory", "victory", 0.2, 0.2, "q", "Победа: 2,2 с"),
+    ("defeat", "defeat", 0.2, 0.2, "q", "Поражение: 2,4 с"),
+    ("roar", "roar", 0, 0, "h", "Рык: затылок не уходит в спину"),
+    ("pawS", "heavy_paw", 0.2, 0.2, "sr", "Тяжёлая лапа: задние ноги не режут бедро"),
+    ("tailS", "tail_strike", 0.2, 0.2, "s", "Удар хвостом: передняя лапа не режет заднюю"),
+    ("walk", "walk", 0, 0.1, "w", "Шаг: колени и плюсны разведены"),
+]
 LONG = {"walk": 4.4, "back": 2.4, "sleep": 4.2}  # сколько показывать шаг и сон, с
 # ракурс: угол от лица (плюс — к левому боку), даль, угол зрения, на что смотрит по высоте, высота камеры (иначе EYE: спину с высоты глаз не видно)
-VIEWS = {"l": (38, 38, 34, 7.0), "n": (32, 39, 36, 9.6), "t": (58, 42, 37, 9.0), "h": (24, 42, 37, HEAD_Y), "q": (34, 45, 38, HEAD_Y), "f": (12, 46, 39, HEAD_Y), "ft": (22, 44, 38, 9.4), "s": (80, 44, 38, 9.6), "sr": (-84, 44, 38, 9.6), "w": (42, 45, 38, HEAD_Y), "z": (156, 40, 28, 8.6, 25.0)}
-SPOTS = {"q": (-9.5, 0, 6.5), "n": (-9.0, 0, 6.5), "t": (-7.5, 0, 9.0), "h": (-9.0, 0, 7.0), "l": (-8.4, 0, 8.6), "w": (-10.5, 0, 6.0), "f": (-10.0, 0, 7.5), "ft": (12.0, 0, 10.5), "s": (8.0, 0, 13.5), "sr": (-4.5, 0, 13.0), "z": (-7.5, 0, -9.0)}  # где стоит герой
+VIEWS = {"v": (58, 40, 38, 11.5, 10.0), "l": (38, 38, 34, 7.0), "n": (32, 39, 36, 9.6), "t": (58, 42, 37, 9.0), "h": (24, 42, 37, HEAD_Y), "q": (34, 45, 38, HEAD_Y), "f": (12, 46, 39, HEAD_Y), "ft": (22, 44, 38, 9.4), "s": (80, 44, 38, 9.6), "sr": (-84, 44, 38, 9.6), "w": (42, 45, 38, HEAD_Y), "z": (156, 40, 28, 8.6, 25.0)}
+SPOTS = {"v": (-9.5, 0, 7.5), "q": (-9.5, 0, 6.5), "n": (-9.0, 0, 6.5), "t": (-7.5, 0, 9.0), "h": (-9.0, 0, 7.0), "l": (-8.4, 0, 8.6), "w": (-10.5, 0, 6.0), "f": (-10.0, 0, 7.5), "ft": (12.0, 0, 10.5), "s": (8.0, 0, 13.5), "sr": (-4.5, 0, 13.0), "z": (-7.5, 0, -9.0)}  # где стоит герой
 EYE = 5.0  # высота глаз игрока
 
 
-def scene(src, dst):
+def scene(src, dst, plan="all"):
+    """plan: all — весь ролик, fixed — только исправленное (шаг и сон короче)."""
     rig = Sphinx()
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
@@ -87,19 +102,25 @@ def scene(src, dst):
             push(stand[int(round(state["idle"] * 60)) % (len(stand) - 1)], "combat_idle", view)
             state["idle"] += 1 / RATE
 
-    for key, clip, before, after, view, title in PLAN:
+    mix = lambda a, b, w: {k: (a[k][0] * (1 - w) + p * w, exp(log(m @ a[k][1].T) * w) @ a[k][1]) for k, (p, m) in b.items()}  # noqa: E731
+    long = {**LONG, "walk": 2.2, "sleep": 2.6} if plan == "fixed" else LONG
+    down = int(round(DOWN_AT * 60))
+    for key, clip, before, after, view, title in FIXED if plan == "fixed" else PLAN:
         state["z"] = 0.0
         a = len(frames)
         idle(before, view)
         at = len(frames)
         if clip in ("walk", "sleep_idle"):
-            rows, n = joints[clip], int(LONG[key] * RATE)
+            rows, n = joints[clip], int(long[key] * RATE)
             for i in range(n):
                 if clip == "walk":
                     state["z"] += data["walk"] / RATE * smooth((i + 1) / 6) * smooth((n - i) / 6)
-                push(rows[(i * 2) % (len(rows) - 1)], clip, view)
+                row = rows[(i * 2) % (len(rows) - 1)]
+                if clip == "sleep_idle" and down + i * 2 < len(joints["fall_asleep"]):  # как будет в игре: хвостик засыпания гаснет в сон
+                    row, state["from"], state["last"] = mix(joints["fall_asleep"][down + i * 2], row, smooth(i * 2 / (len(joints["fall_asleep"]) - 1 - down))), None, clip
+                push(row, clip, view)
         elif clip:
-            for j in joints[clip][::2]:
+            for j in joints[clip][: down + 1 if clip == "fall_asleep" else None : 2]:
                 push(j, clip, view)
         state["idle"] = 0.0 if clip else state["idle"]
         idle(after, view)

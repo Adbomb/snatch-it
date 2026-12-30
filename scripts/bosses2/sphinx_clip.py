@@ -4,7 +4,7 @@
 Между ключами — плавно; тело проходит через мягкую пружину: проскок и успокоение, тяжёлый зверь — пружины мягче, чем у пса. Поверх — слои:
 дыхание, моргание, отдача удара. Лапы стоят намертво, переставляются шагами с перекатом (step) или летят по точкам (fly). Крылья, хвост,
 концы платка и подвеску считает sphinx_body.hang. Кадры — 60 к/с. Устройство — по образцу brute_clip.py (копия: чужой файл правит другой чат).
-Зависит от: sphinx_body.py, beast.py (пружины — только чтение), numpy, scipy.
+Зависит от: sphinx_body.py, sphinx_relax.py и sphinx_solid.py (часть не заходит в часть), beast.py (пружины — только чтение), numpy, scipy.
 """
 
 import math
@@ -12,11 +12,14 @@ import math
 import numpy as np
 from beast import even, knock, spring
 from scipy.interpolate import PchipInterpolator
+import sphinx_relax as relax
 from sphinx_body import CHANNELS, FPS, HUNG, LEGS, SIDES, exp, log, smooth
+from sphinx_solid import Solid
 
 WAVE = {"hip": -0.08, "pel": -0.12, "chest": -0.03, "neck": 0.02, "head": 0.06, "jaw": 0.03, "wi": 0.03, "wt": 0.1, "t1": 0.0, "t2": 0.06, "t3": 0.12, "ts": 0.18, "ear": 0.05}
 SOFT = {"hip": (2.4, 0.62), "pel": (2.3, 0.6), "chest": (2.3, 0.56), "neck": (2.3, 0.56), "head": (2.2, 0.55), "sh": (3.0, 0.6)}  # Гц, затухание
 FEET = ("ft", "fr")
+SOLID = Solid()
 
 
 def base(ch):
@@ -216,6 +219,15 @@ class Clip:
             if need.max() <= 0.01:
                 break
             v["hip"][:, 1] -= even(np.clip(need, 0, None) * 1.2, 15, 5.0) * edge
+        # часть не заходит в часть: колени, плюсны и голова отводятся, тело не ниже земли
+        for _ in range(3):
+            if relax.floor(rig, v, [body(i) for i in range(n + 1)], edge) <= 0.02:
+                break
+        for _ in range(3):  # следующие проходы добирают то, что съело сглаживание
+            js = [body(i) for i in range(n + 1)]
+            relax.hind(rig, SOLID, v, js, self.loop)
+            relax.nape(rig, SOLID, v, js, self.loop)
+        relax.floor(rig, v, [body(i) for i in range(n + 1)], edge)
         js = []
         for i in range(n + 1):
             j = body(i)
@@ -226,7 +238,7 @@ class Clip:
                     j = body(i)
             js.append(j)
         self.v, self.t = v, t
-        return rig.hang(js, v, self.free, self.stiff)
+        return rig.hang(js, v, self.free, self.stiff, lambda rows, side, what: getattr(relax, what)(rig, SOLID, rows, side, self.loop))
 
 
 def meet(rig, js, first=None, last=None, span=0.3):

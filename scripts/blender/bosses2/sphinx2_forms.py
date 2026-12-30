@@ -28,7 +28,7 @@ RIG = {"Torso": (None, (0, 1540, 800)), "Pelvis": ("Torso", (0, 1640, 850)), "Ne
        **{"FUpper" + t: ("Torso", (s * 118, 1512, 770)) for t, s in SIDES}, **{"FLower" + t: ("FUpper" + t, (s * 116, 1520, 884)) for t, s in SIDES},
        **{"FPaw" + t: ("FLower" + t, (s * 113, 1470, 1010)) for t, s in SIDES}, **{"BUpper" + t: ("Pelvis", (s * 72, 1700, 868)) for t, s in SIDES},
        **{"BLower" + t: ("BUpper" + t, (s * 74, 1655, 962)) for t, s in SIDES}, **{"BHock" + t: ("BLower" + t, (s * 72, 1732, 974)) for t, s in SIDES}, **{"BPaw" + t: ("BHock" + t, (s * 74, 1706, 1044)) for t, s in SIDES},
-       **{"Wing" + t: ("Torso", (s * 62, 1580, 692)) for t, s in SIDES}, **{"WingTip" + t: ("Wing" + t, (s * 160, 1612, 500)) for t, s in SIDES},
+       **{"Wing" + t: ("Torso", (s * 62, 1580, 692)) for t, s in SIDES}, **{"WingTip" + t: ("Wing" + t, (s * 175.2, 1612, 500)) for t, s in SIDES},
        "Tail1": ("Pelvis", (0, 1754, 858)), "Tail2": ("Tail1", (4, 1779, 912)), "Tail3": ("Tail2", (40, 1840, 992)), "Tassel": ("Tail3", (142, 1918, 1005))}
 
 
