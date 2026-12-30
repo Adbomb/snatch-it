@@ -129,3 +129,10 @@ Body, Cloth, Limbs, рельеф — кроме Cloth: там он пустой,
 `assets/models/Boss5Yeti2_meshids.json`, `BossModels[105]`. Карты (`assets/textures/art/Boss5Yeti2/`, цвет для Head, Torso, Limbs, Arms,
 свечение — кроме Limbs, рельефа нет: он ровный, — 7 штук): номера — `assets/textures/art/Boss5Yeti2_maps.json`, шаблоны `Looks/Boss105_*`.
 Цвет перед загрузкой осветлён в 1,15 раза (`yeti2_export.py lift`) — по примерке в зоне 5 и у музеев.
+
+## 2026-12-30 — новый Дракон (D142 п. 18, разрешение владельца 2026-12-30: одна загрузка, 13 файлов)
+
+Модель `assets/models/Boss10Dragon2.fbx` — Open Cloud, модель-источник 115716176482870 (модерация Approved), 36 частей с мягкой кожей:
+`assets/models/Boss10Dragon2_meshids.json`, `BossModels[110]`. Карты (`assets/textures/art/Boss10Dragon2/`, цвет, рельеф и свечение для
+Head, Body, Wings, Limbs — 12 штук): номера — `assets/textures/art/Boss10Dragon2_maps.json`, шаблоны `Looks/Boss110_*`. Цвет перед
+загрузкой осветлён в 1,2 раза (`dragon2_export.py lift`) — по примерке днём и в грозу.

@@ -399,6 +399,47 @@ local YETI2_MESHES: { [string]: number } = {
 	Torso = 124941381042219,
 }
 
+-- Новый Дракон (D142 п. 18): MeshId 36 частей из Boss10Dragon2.fbx (загружен 2026-12-30, модель 115716176482870;
+-- assets/models/Boss10Dragon2_meshids.json; карты — assets/textures/art/Boss10Dragon2_maps.json).
+local DRAGON2_MESHES: { [string]: number } = {
+	ArmLowerL = 108651073137234,
+	ArmLowerR = 106997661270541,
+	ArmUpperL = 122524224638786,
+	ArmUpperR = 125160199551497,
+	BrowL = 92100750295189,
+	BrowR = 82166710782397,
+	Club = 82716084651493,
+	Finger1L = 74169410038168,
+	Finger1R = 97817135178032,
+	Finger2L = 79386907730354,
+	Finger2R = 72056102311815,
+	FootL = 84348543480267,
+	FootR = 108717638291029,
+	HandL = 71290532379702,
+	HandR = 97250477858627,
+	Head = 80912850781016,
+	Jaw = 133010698113043,
+	LegLowerL = 106406206528743,
+	LegLowerR = 112258663839928,
+	LegUpperL = 80607893658590,
+	LegUpperR = 102617467560743,
+	LidL = 139079726238082,
+	LidR = 132959076768073,
+	Neck = 88925371408005,
+	PadL = 85668819304825,
+	PadR = 124516157745921,
+	Pelvis = 136522549838247,
+	Tail1 = 82490262343146,
+	Tail2 = 101054136591464,
+	Tail3 = 124398697806662,
+	Tail4 = 121782150813843,
+	Torso = 117379066734327,
+	WingArmL = 77726655022438,
+	WingArmR = 126413967826193,
+	WingForeL = 81764904225774,
+	WingForeR = 83955051805830,
+}
+
 local function ids(list: { [string]: number }): { [string]: string }
 	local out = {}
 	for part, id in list do
@@ -643,6 +684,33 @@ return table.freeze({
 			},
 		},
 		meshes = ids(YETI2_MESHES),
+		turn = 180,
+	} :: BossModel,
+	[110] = {
+		name = "Dragon King",
+		maps = {
+			Head = {
+				color = "rbxassetid://121369618652786",
+				normal = "rbxassetid://125358610635704",
+				glow = "rbxassetid://106229539533859",
+			},
+			Body = {
+				color = "rbxassetid://72839326963476",
+				normal = "rbxassetid://106521387981800",
+				glow = "rbxassetid://126933934390218",
+			},
+			Wings = {
+				color = "rbxassetid://95781953586658",
+				normal = "rbxassetid://140449744628371",
+				glow = "rbxassetid://106930487656639",
+			},
+			Limbs = {
+				color = "rbxassetid://101259089138767",
+				normal = "rbxassetid://104712574435014",
+				glow = "rbxassetid://120092677458014",
+			},
+		},
+		meshes = ids(DRAGON2_MESHES),
 		turn = 180,
 	} :: BossModel,
 })

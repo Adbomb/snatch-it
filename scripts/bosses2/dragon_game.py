@@ -36,16 +36,17 @@ WINGS = tuple(n for n in HUNG if n.startswith(("Wing", "Finger")))
 # в показе поимки суставы босса качаются на 5–19° вокруг своих осей (CaptureFx.Joints) — этим нельзя: веки легли бы на щёки, наплечник вошёл бы в
 # грудь, крыло перестало бы быть одной плоскостью; шея вместе с головой ходила бы на ±38°, и длинная морда закрывала бы глаза
 STILL = ("Neck", "BrowL", "BrowR", "LidL", "LidR", "PadL", "PadR", *WINGS)
-SHOW = {"Neck": (10, 0, 0)}  # как они там стоят, градусы: шея наклонена к низкой камере
+SHOW = {"Neck": (13, 0, 0)}  # как они там стоят, градусы: шея наклонена к низкой камере
 NOD = {"Head": 0}  # какую долю жеста головы вверх берёт сустав: закинутая длинная морда закрыла бы глаза
+SWAY = {"Torso": 0.35, "Head": 0.35}  # и долю качания, пока он рвётся: туловище и голова складывались, морда уходила вверх и прятала глаза (видно в Studio)
 DOUBLE = ("WingArmL", "WingArmR", "WingForeL", "WingForeR", "PadL", "PadR", "FootL", "FootR")  # в щели видна изнанка только у них
 HEAD = ("Neck", "Head", "Jaw", "BrowL", "BrowR", "LidL", "LidR")
 FIRE = (("Torso", "Pelvis"), ("Neck",), ("Head", "Jaw"))  # свет огня: грудь, горло, пасть
 GLOW = 0.03
 MOUTH = (0, 1300, 662)  # середина раскрытой пасти, точка листа: отсюда летит залп
 LOW = 14.0  # контур для ближнего боя — по тому, что ниже: морда, грудь и крылья бойцу не мешают
-# кости мягкой кожи в покое: оси Roblox повёрнуты так, как их кладёт FBX из Blender (boss2_export: кость вдоль +Y); сверяется по импорту
-BONE = (1, 0, 0, 0, 0, 1, 0, -1, 0)
+# кости мягкой кожи в покое: оси Roblox повёрнуты так, как их кладёт FBX из Blender (boss2_export: кость вдоль +Y); по импорту 2026-12-30, сверяет dragon_ids.py
+BONE = (-1, 0, 0, 0, 0, -1, 0, -1, 0)
 
 
 def load(path):
@@ -112,7 +113,7 @@ def rig_text(rig, full, long):
         "-- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип; Turn — шаг на месте",
         "-- при повороте модели; Fade, CatchUpIn, Blend — мягкие переходы (Shared/PoseFade, Shared/BossClips): шаг и поворот набирают силу за Blend",
         "-- секунд; HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Show — как они там стоят,",
-        "-- Nod — какую долю жеста головы вверх берёт сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка.",
+        "-- Nod и Sway — какую долю жеста головы вверх и качания берёт сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка.",
         "-- Soft — мягкая кожа: за какие суставы держится меш части (кости, Services/BossService), BoneTurn — поворот костей в покое.",
         "-- Fire — чьё свечение ведёт канал glow клипа: грудь, горло, пасть (Controllers/BossAnimController).",
         "-- Body — контур тела сверху (X, Z) для дальности ближнего боя, VolleyOrigin — пасть в миг залпа, от корня модели.",
@@ -149,6 +150,7 @@ def rig_text(rig, full, long):
         "\tStill = { " + ", ".join(lua_str(n) for n in STILL) + " },",
         "\tShow = { " + ", ".join(f"{n} = CFrame.Angles({turn(q)})" for n, q in SHOW.items()) + " },",
         "\tNod = { " + ", ".join(f"{n} = {v}" for n, v in NOD.items()) + " },",
+        "\tSway = { " + ", ".join(f"{n} = {v}" for n, v in SWAY.items()) + " },",
         "\tDoubleSided = { " + ", ".join(f"{n} = true" for n in DOUBLE) + " },",
         "\tSoft = {",
         *[f"\t\t{n} = {{ " + ", ".join(lua_str(b) for b in q) + " }," for n, q in soft.items()],

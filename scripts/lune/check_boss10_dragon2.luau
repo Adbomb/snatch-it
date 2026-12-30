@@ -271,6 +271,10 @@ do
 	for name, share in rig.Nod do
 		check(rig.Parts[name] ~= nil and share >= 0 and share <= 1, "Nod: " .. name)
 	end
+	for name, share in rig.Sway do
+		check(rig.Parts[name] ~= nil and share > 0 and share <= 1, "Sway: " .. name)
+		check(table.find(rig.Still, name) == nil, "Sway у неподвижного: " .. name)
+	end
 
 	-- мягкая кожа: каждая вершина — не больше чем за четыре сустава, доли в сумме 1; суставы — ровно те, что в rig.Soft
 	local solid = serde.decode("json", fs.readFile("assets/models/Boss10Dragon2.solid.json")).parts

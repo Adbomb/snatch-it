@@ -3,7 +3,7 @@
 -- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип; Turn — шаг на месте
 -- при повороте модели; Fade, CatchUpIn, Blend — мягкие переходы (Shared/PoseFade, Shared/BossClips): шаг и поворот набирают силу за Blend
 -- секунд; HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Show — как они там стоят,
--- Nod — какую долю жеста головы вверх берёт сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка.
+-- Nod и Sway — какую долю жеста головы вверх и качания берёт сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка.
 -- Soft — мягкая кожа: за какие суставы держится меш части (кости, Services/BossService), BoneTurn — поворот костей в покое.
 -- Fire — чьё свечение ведёт канал glow клипа: грудь, горло, пасть (Controllers/BossAnimController).
 -- Body — контур тела сверху (X, Z) для дальности ближнего боя, VolleyOrigin — пасть в миг залпа, от корня модели.
@@ -177,8 +177,9 @@ return {
 	Blend = { Walk = 0.32, Turn = 0.32 }, -- с
 	HeadParts = { "Neck", "Head", "Jaw", "BrowL", "BrowR", "LidL", "LidR" },
 	Still = { "Neck", "BrowL", "BrowR", "LidL", "LidR", "PadL", "PadR", "WingArmL", "WingArmR", "WingForeL", "WingForeR", "Finger1L", "Finger1R", "Finger2L", "Finger2R" },
-	Show = { Neck = CFrame.Angles(math.rad(10), 0, 0) },
+	Show = { Neck = CFrame.Angles(math.rad(13), 0, 0) },
 	Nod = { Head = 0 },
+	Sway = { Torso = 0.35, Head = 0.35 },
 	DoubleSided = { WingArmL = true, WingArmR = true, WingForeL = true, WingForeR = true, PadL = true, PadR = true, FootL = true, FootR = true },
 	Soft = {
 		Pelvis = { "Pelvis", "Torso", "LegUpperL", "LegUpperR", "Tail1" },
@@ -207,7 +208,7 @@ return {
 		Tail4 = { "Tail3", "Tail4", "Club" },
 		Club = { "Tail4", "Club" },
 	},
-	BoneTurn = CFrame.new(0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1, 0),
+	BoneTurn = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, -1, 0, -1, 0),
 	Fire = { { "Torso", "Pelvis" }, { "Neck" }, { "Head", "Jaw" } },
 	Body = { Vector2.new(14.79, 9.06), Vector2.new(-14.27, 8.52), Vector2.new(-16.54, 8.23), Vector2.new(-18.77, 5.5), Vector2.new(-18.34, 2.15), Vector2.new(-17.56, -2.56), Vector2.new(-12.58, -13.37), Vector2.new(-11.64, -14.72), Vector2.new(-3.85, -23.15), Vector2.new(-1.22, -22.94), Vector2.new(0.26, -22.19), Vector2.new(10.76, -12.66), Vector2.new(11.91, -11.56), Vector2.new(12.85, -10.2), Vector2.new(18.4, 1.84), Vector2.new(18.5, 2.14), Vector2.new(18.52, 2.21), Vector2.new(18.99, 5.98), Vector2.new(17, 8.7) },
 	VolleyOrigin = Vector3.new(-1.2058, 18.9274, 18.1181),
