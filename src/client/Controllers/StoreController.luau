@@ -78,6 +78,7 @@ local active = "" -- подсвеченная кнопка раздела
 local waitingUntil = 0
 local coinBuy: { kind: string, stock: number }? = nil -- ждём ответа на покупку за монеты
 local seenWeek = 0 -- набор выходных уже видели в этом сеансе
+local seenBefore = 0 -- какой набор видели до того, как открыли окно: на компьютере он виден сразу, а ярлык NEW! держится
 local ticking: RBXScriptConnection? = nil
 local lastSecond = 0
 
@@ -210,14 +211,12 @@ local function weekendNow(): StoreRules.Weekend
 	return StoreRules.Weekend(workspace:GetServerTimeNow())
 end
 
--- Ярлык NEW! на Offers: набор выходных начался, а игрок его ещё не видел.
+-- Ярлык NEW! на Offers: набор выходных начался, а игрок до этого открытия окна его не видел.
 local function markNew()
 	local nav = navs.offers
 	if nav then
 		local weekend = weekendNow()
-		nav.SetNew(
-			feed ~= nil and feed.Weekend ~= nil and weekend.active and math.max(state.seen, seenWeek) ~= weekend.week
-		)
+		nav.SetNew(feed ~= nil and feed.Weekend ~= nil and weekend.active and seenBefore ~= weekend.week)
 	end
 end
 
@@ -479,7 +478,6 @@ local function frameStep(dt: number)
 				if weekend.active then
 					seenWeek = weekend.week
 					send("Seen")
-					markNew()
 				end
 			end
 		end
@@ -520,6 +518,7 @@ function StoreController.Open(section: string?)
 	closeOdds()
 	if not isOpen() then
 		list.CanvasPosition = Vector2.zero
+		seenBefore = math.max(state.seen, seenWeek)
 		menu.Open()
 		send("Open")
 	end

@@ -329,15 +329,40 @@ end
 -- ── Только Studio ────────────────────────────────────────────────────────────────────────────────────────────
 
 -- Команда DevStore <товар>: поддельный чек или пропуск — дальше тем же кодом, что и настоящие. Возвращает строку итога.
+-- Что у игрока сейчас: по этой строке видно, что именно изменила покупка.
+local function holdings(player: any): string
+	local function list(map: any): string
+		local rows = {}
+		for name, n in map do
+			table.insert(rows, name .. "=" .. tostring(n))
+		end
+		table.sort(rows)
+		return table.concat(rows, ",")
+	end
+	local record = DataService.Store(player) :: any
+	return ("монеты %d | Ловибумы %s | ловушки %s | сила ×%d, деньги ×%d, вылупление ×%.1f | усиление %d с, праздник %d с | VIP %s | чеков %d"):format(
+		DataService.GetData(player).coins,
+		list(DataService.Lovibums(player)),
+		list(record.traps),
+		PerkService.Strength(player),
+		PerkService.Money(player),
+		PerkService.Hatch(player),
+		record.boost,
+		PerkService.PartyLeft(),
+		tostring(player:GetAttribute("VIP")),
+		#record.receipts
+	)
+end
+
 function StoreService.Dev(player: any, key: string): string
 	assert(RunService:IsStudio(), "DevStore — только в Studio")
 	local product = Store.Products[key]
 	if product.kind == "Pass" then
 		StoreService.GivePass(player, key, true)
-		return "pass " .. key
+		return ("pass %s | %s"):format(key, holdings(player))
 	end
 	local decision = receipt(player, key, "dev-" .. HttpService:GenerateGUID(false))
-	return ("receipt %s: %s"):format(key, decision.Name)
+	return ("receipt %s: %s | %s"):format(key, decision.Name, holdings(player))
 end
 
 -- Для серверных тестов.

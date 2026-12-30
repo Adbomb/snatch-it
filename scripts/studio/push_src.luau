@@ -1,7 +1,7 @@
 -- Перенос src/ в Studio без плагина Rojo. Лежит в том же файле, что собирает scripts/studio/push_src.py; звать одной строкой
 -- в Edit через MCP execute_luau:
 --   local box = game:GetObjects("rbxasset://textures/snatch_push.rbxm")[1] return require(box.Push)(box)
--- Меняет только отличия: исходники скриптов, шаблоны Looks; лишнее убирает, новое добавляет. В конце сверяет всё ещё раз.
+-- Меняет только отличия: исходники скриптов, шаблоны Looks (таблицу переводов — целиком); лишнее убирает, новое добавляет. В конце сверяет всё ещё раз.
 -- Ручные правки в Studio затрёт, как и Rojo. Живой плагин Rojo («Disconnect» в его окне) — не запускать.
 local SES = game:GetService("ScriptEditorService")
 local LOOK =
@@ -85,8 +85,15 @@ return function(box: Instance): string
 			local target = if whole then at else at:FindFirstChild(last)
 			if target and (whole or target.ClassName == node.ClassName) then
 				if node:IsA("LocalizationTable") then
-					if #(node :: any):GetEntries() ~= #(target :: any):GetEntries() then
-						table.insert(said, "таблица " .. last .. ": число строк другое")
+					local have, need = #(target :: any):GetEntries(), #(node :: any):GetEntries()
+					if have ~= need then
+						table.insert(
+							said,
+							("таблица %s: строк %d, с диска %d"):format(last, have, need)
+						)
+					end
+					if pass == 1 then
+						(target :: any):SetEntries((node :: any):GetEntries())
 					end
 				else
 					if differs(node, target) then

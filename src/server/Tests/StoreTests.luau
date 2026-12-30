@@ -408,8 +408,8 @@ function StoreTests.Add(t: any)
 					("с пропуском: %.1f, ждали %.1f"):format(after, want / 2)
 				)
 				t.giveLovibums(A, "Omega", 1)
-				-- пять розыгрышей редкости: Легендарная только в пятом
-				local omega = fire("Omega", 0.99, 0.99, 0.99, 0.99, 0, 0, 0.9)
+				-- пять розыгрышей редкости (ближе к 1 — реже): четыре Обычных, Легендарная только в пятом
+				local omega = fire("Omega", 0, 0, 0, 0, 0.999999, 0, 0.9)
 				check(omega.shot.turbo == 50 and stock(A, "Omega") == 0, "Omega: метры или запас")
 				check(omega.rarity == "Legendary", "лучший из пяти: " .. tostring(omega.rarity))
 			end)

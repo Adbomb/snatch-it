@@ -179,7 +179,7 @@ return {
 	-- лестница силы
 	Ladder = {
 		Height = 158,
-		Art = { Width = 134, Top = 24, Icon = 104 },
+		Art = { Width = 134, Top = 31, Icon = 100 }, -- кулак ниже надписи
 		Title = { Height = 50, Text = 20 }, -- две строки
 		Slogan = 15,
 		Steps = { X = 140, Right = 7, Top = 8, Bottom = 9, Gap = 2 },
