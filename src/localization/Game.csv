@@ -784,5 +784,5 @@ StoreOdds.RuleMoon,Moon Night: luck ×{1}.,,,Лунная ночь: удача �
 StoreOdds.RulePast,"Farther than {1} m: +{2}% luck for every {3} m, up to {4} m.",,,"Дальше {1} м: +{2}% удачи за каждые {3} м, до {4} м."
 StoreOdds.RuleRolls,"Turbo: +{1} m, {2} roll. Mega: best of {3} rolls. Omega: +{4} m, best of {5} rolls.",,,"Турбо: +{1} м, розыгрыш {2}. Мега: лучший из {3}. Омега: +{4} м, лучший из {5}."
 ,Boom is free and catches the same monsters,,,Бум бесплатный и ловит тех же монстров
-,Probabilities are rounded to 0.01%.,,,Вероятности округлены до 0.01%.
+,Probabilities are rounded; total of displayed individual probabilities may not equal 100%.,,,Вероятности округлены; сумма показанных отдельных вероятностей может не равняться 100%.
 ,VIP,,,VIP

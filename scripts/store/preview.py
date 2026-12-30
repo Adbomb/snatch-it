@@ -5,7 +5,7 @@
 Раскладку движка повторяет приближённо — точный вид даёт только снимок в Studio.
 Запуск из корня репозитория: python scripts/store/preview.py <папка> — папка получает index.html и снимки PNG, вдвое чётче
 и с полем вокруг окна (scripts/store/shoot.mjs, установленный Chrome или Edge без окна). Шрифт не загрузился, текст вылез
-или поле у подписи меню и у кнопок условий меньше 3 точек — ошибка, а не картинка.
+или поле у подписи меню и у кнопок условий меньше 3 точек, числа таблицы шансов ближе 2.5 — ошибка, а не картинка.
 Папка — вне репозитория: файлы шрифтов (и страницу с ними) в git не класть.
 """
 
@@ -144,7 +144,8 @@ background:linear-gradient(#5d8fb8,#8d7a63 46%,#5b6f4c 72%,#3f7a45)}}
 body.wait .shot{{visibility:hidden}}#bad{{font:700 28px sans-serif;color:#fff;background:#b00020;padding:24px;white-space:pre-wrap}}
 </style><body class="wait">"""
 ]
-for one in json.load(open(tree, encoding="utf-8")):
+made = json.load(open(tree, encoding="utf-8"))
+for one in made["shots"]:
     k = one["scale"]
     pad = PAD * k
     page.append(
@@ -152,6 +153,7 @@ for one in json.load(open(tree, encoding="utf-8")):
         f'width:{one["w"] * k}px;height:{one["h"] * k}px"><div style="position:absolute;left:0;top:0;width:{one["w"]}px;'
         f'height:{one["h"]}px;transform:scale({k});transform-origin:0 0">{draw(one["tree"], one.get("text", k))}</div></div></div>'
     )
+page.append(f'<script>const ODDS={json.dumps(made["odds"], ensure_ascii=False)};</script>')
 page.append(
     """<script>
 const NAMES=["Montserrat Black","RobloxEmoji"],PROBE={"Montserrat Black":"Shop Магазин 0123","RobloxEmoji":"\\ue002"};
@@ -200,6 +202,14 @@ window.ready=(async()=>{const problems=[],notes=[];const bad=await fonts();
  for(const s of document.querySelectorAll("[title=Odds] [title=Chip] .fit")){const e=edge(s);const w=s.closest(".shot").id+": кнопка «"+s.textContent+"»";
   if(e.n>1){keep("две строки, сверху",e.top,w);keep("две строки, снизу",e.low,w)}
   if(e.n>2||(e.n>1&&Math.min(e.top,e.low)<3)||e.x<1)problems.push(w+` — строк ${e.n}, сверху ${e.top.toFixed(2)}, снизу ${e.low.toFixed(2)}, сбоку ${e.x.toFixed(2)}`)}
+ // таблица шансов на телефоне: зазор между обводками соседних столбцов у всех строк, какие бывают
+ pen.font=`${ODDS.text}px "Montserrat Black"`;const TIGHT=2.5;
+ for(const row of ODDS.rows){let x=ODDS.widths[0],end=pen.measureText(row[0]).width+ODDS.stroke;
+  if(row.length!==ODDS.widths.length)problems.push("таблица шансов: столбцов "+row.length);
+  row.slice(1).forEach((t,i)=>{const w=pen.measureText(t).width,c=x+ODDS.widths[i+1]/2,gap=c-w/2-ODDS.stroke-end;
+   keep("столбцы шансов",gap,row.join(" | "));if(gap<TIGHT)problems.push("столбцы шансов: "+gap.toFixed(2)+" — "+row.join(" | "));
+   end=c+w/2+ODDS.stroke;x+=ODDS.widths[i+1]})}
+ notes.push("строк таблицы шансов проверено: "+ODDS.rows.length);
  document.body.className="";return{fonts:[],problems,notes,least}})();
 </script>"""
 )

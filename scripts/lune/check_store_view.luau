@@ -151,6 +151,7 @@ local S = Env.Require("ReplicatedStorage.Shared.Config.UITokens").Store
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local StoreRules = Env.Require("ReplicatedStorage.Shared.StoreRules")
 local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
+local StoreOdds = Env.Require("ReplicatedStorage.Shared.StoreOdds")
 local CLIENT = "StarterPlayer.StarterPlayerScripts.Client.UI."
 local StoreKit = Env.Require(CLIENT .. "StoreKit")
 local StoreCards = Env.Require(CLIENT .. "StoreCards")
@@ -445,8 +446,8 @@ do
 		end
 		presses[chip("Omega")]()
 		check(
-			has("6.45%") and has("48.64%") and has("35.53%") and has("9.38%"),
-			"Omega, зона 4: «все монстры» с двумя знаками"
+			has("6.4498%") and has("48.643%") and has("35.527%") and has("9.3802%"),
+			"Omega, зона 4: «все монстры», первая значащая цифра и ещё четыре"
 		)
 		check(has("100%"), "сумма 100 %")
 		presses[chip("−")]()
@@ -664,7 +665,78 @@ if process.args[1] then
 	local tile = layer:FindFirstChild("StoreTile"):FindFirstChild("Tile")
 	tile.AnchorPoint, tile.Position = roblox.Vector2.one / 2, roblox.UDim2.fromScale(0.5, 0.5)
 	table.insert(shots, { name = "tile", scale = 1, text = 1.6, w = 200, h = 180, tree = dump(tile) })
-	fs.writeFile(process.args[1], serde.encode("json", shots))
+	-- все строки таблицы шансов, какие бывают на телефоне: просмотр меряет настоящим шрифтом, не касаются ли столбцы
+	local O = S.Odds
+	local body = build(PHONE, 1, view()).window.BodySize
+	local nameW, columns = StoreOddsPage.Columns(body.X - O.Pad - S.List.Right)
+	local rows, seen = {}, {}
+	local function row(cells: { string })
+		local key = table.concat(cells, "|")
+		if not seen[key] then
+			seen[key] = true
+			table.insert(rows, cells)
+		end
+	end
+	for _, ru in { false, true } do
+		russian = ru
+		local function heads(): { string }
+			local made = build(PHONE, 1, view())
+			local page = StoreOddsPage.Build(
+				made.window.Body,
+				made.window.BodySize,
+				{ zone = 1, moon = false, meters = {} },
+				function() end
+			)
+			local out, y = {}, nil
+			for _, label in page:FindFirstChild("Table"):GetChildren() do -- шапка — строка второй подложки
+				if label.ClassName == "Frame" and not y then
+					y = label.Position.Y.Offset
+				elseif label.ClassName == "TextLabel" and y and #out < #columns + 1 then
+					table.insert(out, label.Text)
+				end
+			end
+			return out
+		end
+		row(heads())
+		for _, kind in StoreOdds.Kinds do
+			for zone = 1, ThrowRules.Zones do
+				for _, depth in O.Depths do
+					for _, moon in { false, true } do
+						for _, extra in if zone == ThrowRules.Zones then O.Metres else { 0 } do
+							local odds = StoreOdds.Of(
+								kind,
+								{ zone = zone, depth = depth[2], extra = extra, moon = moon, meter = 0 }
+							)
+							local function add(name: string, chances: { number }, total: number)
+								local cells = { Loc.Tr(name) }
+								for _, chance in chances do
+									table.insert(cells, StoreOdds.Percent(chance))
+								end
+								table.insert(cells, StoreOdds.Percent(total))
+								row(cells)
+							end
+							for _, item in odds.items do
+								add(item.name, item.chances, item.total)
+							end
+							add("All monsters", odds.rarities, 1)
+						end
+					end
+				end
+			end
+		end
+	end
+	russian = false
+	local widths = { nameW }
+	for _, column in columns do
+		table.insert(widths, column.Width)
+	end
+	fs.writeFile(
+		process.args[1],
+		serde.encode("json", {
+			shots = shots,
+			odds = { rows = rows, widths = widths, text = math.ceil(O.Small * S.FontLine) / S.FontLine, stroke = 1.25 },
+		})
+	)
 end
 
 print(("ИТОГ: пройдено %d, ошибок %d"):format(passed, failed))

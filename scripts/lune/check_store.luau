@@ -463,15 +463,13 @@ do
 	end
 	check(near(boss(0), step, 1e-12), "босс без счётчика — шанс зоны")
 	check(boss(1 - step) == 1 and boss(1) == 1, "счётчик набрался — 100 %")
-	-- проценты: два знака, мельче 0,01 % — столько, чтобы не вышел ноль, «100%» — только у точной сотни
+	-- проценты: первая значащая цифра и ещё четыре (правило Roblox), ровные 0 и 100 — без дробной части
 	for _, case in
 		{
-			{ 0.35512345, "35.51%" },
-			{ 0.004, "0.40%" },
-			{ 0.0001, "0.01%" },
-			{ 0.000043, "0.004%" },
-			{ 0.0000000061, "0.0000006%" },
-			{ 0.999999, "99.99%" },
+			{ 0.35512345, "35.512%" },
+			{ 0.0694900, "6.9490%" },
+			{ 0.0030713, "0.30713%" },
+			{ 0.000123456, "0.012346%" },
 			{ 0, "0%" },
 			{ 1, "100%" },
 		}
@@ -479,48 +477,32 @@ do
 		local text = StoreOdds.Percent(case[1])
 		check(text == case[2], ("%s, а не %s"):format(text, case[2]))
 	end
-	local fell, missed = StoreOdds.Pair(0.000043)
-	check(fell == "0.004%" and missed == "99.996%", "босс и без босса: " .. fell .. " " .. missed)
-
-	-- таблица на экране: каждая сумма сходится точно, каждое число — рядом с настоящим
-	local function table100(odds: any, name: string)
-		local rows = StoreOdds.Table(odds)
-		local digits = #(rows[1][1]:match("%.(%d+)%%") or "")
-		local one = 10 ^ digits
-		local function units(text: string): number
-			local value = tonumber(text:sub(1, -2)) :: number * one
-			check(near(value, math.round(value), 1e-6), name .. ": лишние знаки " .. text)
-			return math.round(value)
+	-- на экране: пять значащих цифр у каждого числа, ошибка — только своё округление, одинаковый шанс — одинаковые цифры
+	local shown = 0
+	local function number(chance: number, name: string): string
+		local text = StoreOdds.Percent(chance)
+		shown += 1
+		if text == "100%" then
+			check(near(chance, 1, 1e-9), name .. ": «100%» у неточной сотни")
+			return text
 		end
-		local last = rows[#rows]
-		local columns = table.create(#last, 0)
-		for i, item in odds.items do
-			local sum = 0
-			for r, chance in item.chances do
-				local shown = units(rows[i][r])
-				sum += shown
-				columns[r] += shown
-				check(
-					math.abs(shown - chance * 100 * one) < 1,
-					("%s: %s, а точно %.6f"):format(name, rows[i][r], chance * 100)
-				)
-				check(shown > 0 or chance == 0, name .. ": ноль вместо шанса")
-			end
-			check(sum == units(rows[i][#last]), ("%s: строка %d не сходится"):format(name, i))
-			columns[#last] += sum
-		end
-		for r, sum in columns do
-			check(sum == units(last[r]), ("%s: столбец %d не сходится"):format(name, r))
-		end
-		check(columns[#last] == 100 * one and last[#last] == "100%", name .. ": в сумме не 100 %")
-		return digits
+		local digits = text:gsub("[%.%%]", ""):gsub("^0+", "")
+		check(#digits == 5, ("%s: %s — значащих цифр %d"):format(name, text, #digits))
+		local places = #(text:match("%.(%d+)%%") or "")
+		local value = tonumber(text:sub(1, -2)) :: number
+		check(
+			math.abs(value - chance * 100) <= 0.5 * 10 ^ -places + 1e-9,
+			("%s: %s, а точно %.8f"):format(name, text, chance * 100)
+		)
+		return text
 	end
 	for _, kind in StoreOdds.Kinds do
 		for zone = 1, ThrowRules.Zones do
 			for _, depth in { 0, 0.5, 1 } do
 				for _, moon in { false, true } do
 					for _, extra in if zone == ThrowRules.Zones then { 0, 100, 200 } else { 0 } do
-						local shot = { zone = zone, depth = depth, extra = extra, moon = moon, meter = 0 }
+						local odds =
+							StoreOdds.Of(kind, { zone = zone, depth = depth, extra = extra, moon = moon, meter = 0 })
 						local name = ("%s, зона %d, %.1f, +%d%s"):format(
 							kind,
 							zone,
@@ -528,38 +510,32 @@ do
 							extra,
 							if moon then ", луна" else ""
 						)
-						local digits = table100(StoreOdds.Of(kind, shot), name)
-						check(digits == 2, name .. ": знаков " .. digits)
+						for r, chance in odds.rarities do
+							number(chance, name)
+							for i, item in odds.items do
+								local text = number(item.chances[r], name)
+								for j = 1, i - 1 do
+									if near(odds.items[j].chances[r], item.chances[r], 1e-12) then
+										check(
+											StoreOdds.Percent(odds.items[j].chances[r]) == text,
+											name .. ": одинаковый шанс, а цифры разные"
+										)
+									end
+								end
+							end
+						end
+						for _, item in odds.items do
+							number(item.total, name)
+						end
+						number(odds.boss, name)
+						number(1 - odds.boss, name)
 					end
 				end
 			end
 		end
 	end
-	-- случайные таблицы: разные веса монстров и шансы мельче 0,01 %
-	math.randomseed(143)
-	for n = 1, 300 do
-		local rarities, items = {}, {}
-		local all, weights = 0, 0
-		for r = 1, 4 do
-			rarities[r] = math.random() ^ (if n % 3 == 0 then 12 else 3) + 1e-5
-			all += rarities[r]
-		end
-		local count = math.random(1, 15)
-		for i = 1, count do
-			items[i] = { chances = {}, total = math.random(1, 9) }
-			weights += items[i].total
-		end
-		for r in rarities do
-			rarities[r] /= all
-		end
-		for _, item in items do
-			item.total /= weights
-			for r, chance in rarities do
-				item.chances[r] = chance * item.total
-			end
-		end
-		table100({ items = items, rarities = rarities }, "случайная " .. n)
-	end
+	check(shown > 8000, "чисел проверено: " .. shown)
+	check(StoreOdds.DIGITS == 5, "значащих цифр")
 end
 
 print("· Ловибумы и ловушки")

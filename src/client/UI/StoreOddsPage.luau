@@ -38,6 +38,21 @@ export type State = {
 
 local kind = StoreOdds.Kinds[1]
 
+-- Столбцы таблицы шириной w: ширина имени и у каждого числа (редкости и «всего») — место слева и ширина.
+function StoreOddsPage.Columns(w: number): (number, { { X: number, Width: number } })
+	local spare = w - O.Name
+	for _, width in O.Columns do
+		spare -= width
+	end
+	local add = math.max(0, spare) / (#O.Columns + 1)
+	local out, x = {}, O.Name + add
+	for i, width in O.Columns do
+		out[i] = { X = x, Width = width + add }
+		x += width + add
+	end
+	return O.Name + add, out
+end
+
 -- Построить страницу в теле окна body размером size; onBack — вернуться к ленте.
 function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: () -> ()): Frame
 	local page = StoreKit.Box(body, "Odds", 0, 0, size.X, size.Y, 15)
@@ -145,8 +160,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 
 		list:ClearAllChildren()
 		local at = 0
-		local nameW, totalW = w * O.Name, w * O.Total
-		local cellW = (w - nameW - totalW) / #Rarities.Order
+		local nameW, columns = StoreOddsPage.Columns(w)
 		local function text(value: Loc.Text?, x: number, width: number, height: number, color: Color3?, side: boolean?)
 			return StoreKit.Label(list, value, x, at, width, height, {
 				Text = O.Small,
@@ -162,18 +176,18 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			f.BackgroundTransparency = if strong then S.Tile.Transparency else O.Even
 			UI.Corner(f, 4)
 		end
-		local function numbers(values: { string })
+		local function numbers(values: { number })
 			for i, value in values do
 				local rarity = Rarities.Order[i]
 				Loc.Raw(
 					text(
 						nil,
-						O.Pad + nameW + (i - 1) * cellW,
-						if rarity then cellW else totalW,
+						O.Pad + columns[i].X,
+						columns[i].Width,
 						O.Line,
 						if rarity then UITokens.RarityColor(rarity) else nil
 					),
-					value
+					StoreOdds.Percent(value)
 				)
 			end
 		end
@@ -195,34 +209,37 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 		for i, rarity in Rarities.Order do
 			text(
 				HEADS[rarity] or Rarities.Names[rarity],
-				O.Pad + nameW + (i - 1) * cellW,
-				cellW,
+				O.Pad + columns[i].X,
+				columns[i].Width,
 				O.Line,
 				UITokens.RarityColor(rarity)
 			)
 		end
-		text("Total", O.Pad + w - totalW, totalW, O.Line, S.Muted)
+		local total = columns[#columns]
+		text("Total", O.Pad + total.X, total.Width, O.Line, S.Muted)
 		at += O.Line
-		local cells = StoreOdds.Table(odds)
 		for i, item in odds.items do
 			if i % 2 == 0 then
 				band(O.Line, false)
 			end
 			text(item.name, O.Pad, nameW, O.Line, nil, true)
-			numbers(cells[i])
+			local values = table.clone(item.chances)
+			table.insert(values, item.total)
+			numbers(values)
 			at += O.Line
 		end
 		band(O.Line, true)
 		text("All monsters", O.Pad, nameW, O.Line, S.Slogan, true)
-		numbers(cells[#cells])
+		local totals = table.clone(odds.rarities)
+		table.insert(totals, 1)
+		numbers(totals)
 		at += O.Line + 8
 
 		-- босс — отдельный розыгрыш того же выстрела
 		band(O.Line, true)
 		text("Boss, extra roll of the same shot", O.Pad, w * 0.5, O.Line, S.Slogan, true)
-		local fell, missed = StoreOdds.Pair(odds.boss)
-		text(Loc.Msg("StoreOdds.Boss", fell), O.Pad + w * 0.5, w * 0.25, O.Line)
-		text(Loc.Msg("StoreOdds.NoBoss", missed), O.Pad + w * 0.75, w * 0.25, O.Line)
+		text(Loc.Msg("StoreOdds.Boss", StoreOdds.Percent(odds.boss)), O.Pad + w * 0.5, w * 0.25, O.Line)
+		text(Loc.Msg("StoreOdds.NoBoss", StoreOdds.Percent(1 - odds.boss)), O.Pad + w * 0.75, w * 0.25, O.Line)
 		at += O.Line + 4
 		line(Loc.Msg("StoreOdds.Meter", StoreOdds.Percent(meter), StoreOdds.Percent(odds.bossStep)), 2)
 
@@ -252,7 +269,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			1
 		)
 		line("Boom is free and catches the same monsters", 1)
-		line("Probabilities are rounded to 0.01%.", 1, S.Muted)
+		line("Probabilities are rounded; total of displayed individual probabilities may not equal 100%.", 2, S.Muted)
 		list.CanvasSize = UDim2.fromOffset(0, at + S.List.Bottom)
 	end
 	render()
