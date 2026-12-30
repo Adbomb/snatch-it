@@ -172,7 +172,7 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 		end
 		for i, motor in list do
 			local f = 5 + (i % 4) * 1.7
-			local a = math.rad(5 + 11 * e)
+			local a = math.rad(5 + 11 * e) * (motor:GetAttribute("Sway") or 1) -- своя доля у сустава (rig.Sway): голова Йети
 			motor.Transform = CFrame.Angles(
 				math.sin(t * f + i * 1.3) * a,
 				math.sin(t * f * 0.7 + i * 2.1) * a * 0.25,
@@ -395,7 +395,8 @@ export type Gesture = { arms: number?, head: number?, jaw: number?, legs: number
 -- jaw > 0 — пасть открыта; legs > 0 — ноги (лапы) вперёд: упирается, < 0 — назад. Суставы боссов и существ (ArmL/ArmR,
 -- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов. Сустав с атрибутом Still
 -- (скелет босса, rig.Still) жесту не отвечает: рука Крысиного короля держит посох, на 150° он прошёл бы через весь кадр.
--- Атрибут Nod (rig.Nod) — доля жеста вверх у сустава: закинутая длинная морда закрывала бы Королю глаза.
+-- Атрибут Nod (rig.Nod) — доля жеста вверх у сустава: закинутая длинная морда закрывала бы Королю глаза, а у сгорбленного Йети они
+-- уходили бы за нос.
 function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
 	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)

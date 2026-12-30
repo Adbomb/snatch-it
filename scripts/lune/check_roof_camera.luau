@@ -44,6 +44,7 @@ local BOSSES = {
 	{ 102, "Boss2Brute2Rig" }, -- и рост — по макушке (Crown)
 	{ 103, "Boss3RatKing2Rig" }, -- а посох — не выше предела (Top)
 	{ 104, "Boss4Sphinx2Rig" },
+	{ 105, "Boss5Yeti2Rig" }, -- Crown — рога в самом высоком движении
 	{ 110, "Boss10Dragon2Rig" },
 }
 local PART, PARTS = 1, 1 -- какая часть проверки: k из n

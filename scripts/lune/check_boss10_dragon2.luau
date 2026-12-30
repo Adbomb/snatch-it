@@ -313,9 +313,9 @@ do
 	end
 	check(#rig.Body >= 8, "контур тела — меньше восьми точек")
 	check(rig.VolleyOrigin.Z > 10 and rig.VolleyOrigin.Y > 10, "залп летит не из пасти")
-	check(#rig.Glow == 3, "групп огня не три")
-	for _, names in rig.Glow do
-		real(names, "Glow")
+	check(#rig.Fire == 3, "групп огня не три")
+	for _, names in rig.Fire do
+		real(names, "Fire")
 	end
 
 	-- позы: все части, только числа, поворот без растяжения
@@ -997,7 +997,7 @@ do
 			prev = nil
 			for i = 0, math.floor(own[2] * 60) do
 				local t = i / 60
-				local v = BossClips.Glow(rig, {
+				local v = BossClips.Fire(rig, {
 					state = own[1],
 					t = t,
 					fromState = was,
@@ -1036,9 +1036,9 @@ do
 			attackSeq = 1,
 			deed = false,
 		}
-		local calm = BossClips.Glow(rig, input)
+		local calm = BossClips.Fire(rig, input)
 		input.hitT = i / 60
-		local hurt = BossClips.Glow(rig, input)
+		local hurt = BossClips.Fire(rig, input)
 		check(
 			hurt.X >= calm.X - 1e-4 and hurt.Y >= calm.Y - 1e-4 and hurt.Z >= calm.Z - 1e-4,
 			"удар гасит огонь залпа"
@@ -1069,7 +1069,7 @@ do
 		fs.readFile("src/client/World/BossGlow.luau"),
 		{ debugName = "BossGlow", environment = { Vector3 = Vector3, math = math } }
 	)()
-	local power = BossGlow.New(fake, rig.Glow)
+	local power = BossGlow.New(fake, rig.Fire)
 	power:Fire(Vector3.new(2, 3, 0.5))
 	power:Storm(1.4)
 	for name, k in { Torso = 2, Neck = 3, Jaw = 0.5, WingForeL = 1 } do

@@ -5,12 +5,12 @@
 Рисунок закреплён за местом покоя (yeti2_poses.freeze), части на время запекания разнесены: чужих теней в карте нет. В игру ничего не загружает.
 
 Всё одной командой (Blender по очереди через tools/blend.sh, обычным Python); сцена — <папка кадров>/yeti.blend:
-    python yeti2_export.py <папка кадров> [model draft Head Torso Limbs Arms join check pair sheet]   — без списка — всё подряд
+    python yeti2_export.py <папка кадров> [model draft Head Torso Limbs Arms lift join check pair sheet]   — без списка — всё подряд
 Один шаг в Blender: bash tools/blend.sh yeti2_export.py <папка кадров> <шаг>
   model — площади частей по картам и грани, видные только с изнанки (turn.json);
   draft — 31 часть без карт: Boss5Yeti2_draft.blend и .rig.json в BOSS2_TMP — считать движения, пока идёт запекание; выпуклые куски частей —
     assets/models/Boss5Yeti2.solid.json (по ним yeti_body.py следит, на сколько одна часть вошла в другую);
-  <карта> — запечь одну карту; join — собрать части, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
+  <карта> — запечь одну карту (и сразу lift — краски светлее для игры, без Blender: YETI_LIFT или LIFT); join — собрать части, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
   sheet — лист «до и после запекания» (Pillow, без Blender).
 Окружение: BOSS2_TMP — папка промежуточных .blend; BAKE_SS — сглаживание (4); SAMPLES — проходы кадров pair (64).
 Пишет assets/textures/art/Boss5Yeti2/Boss5Yeti2_<Карта>_{color,normal,glow}.png, assets/models/Boss5Yeti2.{fbx,rig.json},
@@ -40,6 +40,7 @@ PART_UV = {"Head": 1.15, "Jaw": 1.15}  # часть → то же
 SHOWN = ("LidL", "LidR", "ArmUpperL", "ArmUpperR")  # в покое спрятаны, в движении видны целиком
 CRISP = 0.7  # сила резкости готовой карты цвета
 GLOW_TOP = 1.5  # белое в карте свечения — такая сила света в кадре (EMIT)
+LIFT = 1.15  # во сколько раз светлее тёмные краски в игре: примерка в Studio 2026-12-30 (зона 5, площадь, музеи; день и гроза). От 1,25 бледнеет камень живота и пропадает рисунок меха
 LOOK = {"Roughness": 0.8, "Specular IOR Level": 0.08}
 STEPS = ("model", "draft", *MAPS, "join", "check", "pair", "sheet")
 VIEWS = (("34", "весь босс", 1650), ("Head@-30@250@0.03", "голова", 1270), ("Torso@-24@330@0.04", "грудь", 1270), ("ArmLowerL@-60@230@0.04", "наруч и кисть", 1270), ("back34", "сзади", 1650))  # виды yeti2_poses.shoot, подпись, точек
@@ -49,13 +50,33 @@ def art(kind, what):
     return os.path.join(ROOT, "assets", "textures", "art", NAME, f"{NAME}_{kind}_{what}.png")
 
 
+def lift(kind, power=None, to=None):
+    """Краски светлее для игры: тёмные — почти в LIFT раз, белое на месте, оттенок и сочность те же; светящееся не трогает.
+    Из <BOSS2_TMP>/<NAME>_<Карта>_raw.png (как запеклось) — в карту игры (или в файл to), сколько ни повторяй."""
+    import numpy as np
+    from PIL import Image
+
+    power = power or float(os.environ.get("YETI_LIFT", LIFT))
+    raw = np.asarray(Image.open(os.path.join(TMP, f"{NAME}_{kind}_raw.png")).convert("RGB"), float) / 255
+    fire = np.asarray(Image.open(art(kind, "glow")).convert("L"), float)[..., None] / 255
+    top = np.maximum(raw.max(2, keepdims=True), 1e-4)
+    more = (1 - (1 - top) ** power) / top
+    img = raw * (1 + (more - 1) * (1 - np.clip(fire * 8, 0, 1)))
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(to or art(kind, "color"))
+    print("YETI_LIFT", kind, power, f"медиана {np.median(raw.max(2)) * 255:.0f} → {np.median(img.max(2)) * 255:.0f}")
+
+
 def outside(out, steps):
     """Обычный Python: шаги по одному через общую очередь Blender."""
+    sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(out, exist_ok=True)
     for step in steps:
         t = time.time()
         if step == "sheet":
             sheet(out)
+        elif step == "lift":
+            for kind in MAPS:
+                lift(kind)
         else:
             env = {**os.environ, "BLEND_TIMEOUT": os.environ.get("BLEND_TIMEOUT", "840")}
             with open(os.path.join(out, f"{step}.log"), "w", encoding="utf-8") as log:
@@ -66,6 +87,8 @@ def outside(out, steps):
             print("\n".join(q for q in lines if q.startswith("YETI_")), flush=True)
             if code or not any(q.startswith("YETI_STEP_OK") for q in lines):
                 sys.exit("\n".join([f"шаг {step} не прошёл, код {code}", *lines[-25:]]))
+            if step in MAPS:
+                lift(step)
         print(f"== {step}: {time.time() - t:.0f} с", flush=True)
 
 
@@ -465,7 +488,7 @@ def bake(out, kind, ss):
     Q.F.cycles(bpy.context.scene)
     os.makedirs(os.path.dirname(art(kind, "color")), exist_ok=True)
     light, color, normal = (burn(S, obj, list(me.materials), keys, what, ss) for what in ("glow", "color", "normal"))
-    S._save_png(art(kind, "color"), crisp(S.to_srgb(color), CRISP))
+    S._save_png(os.path.join(TMP, f"{NAME}_{kind}_raw.png"), crisp(S.to_srgb(color), CRISP))  # в карту игры — lift
     S._save_png(art(kind, "normal"), normal)
     t3 = time.time()
     lum = np.array([0.2126, 0.7152, 0.0722])

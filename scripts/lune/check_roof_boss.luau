@@ -3,7 +3,8 @@
 -- Height (25, у музея ×3 — 75), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
 -- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Fit (D142): без crown — ровно
 -- прежний результат (рост по стойке, ширина и глубина по Room), с crown — рост по макушке, а рюкзак выше неё.
--- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss3RatKing2Rig (с Top), Config/Boss4Sphinx2Rig, Config/Boss10Dragon2Rig.
+-- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss3RatKing2Rig (с Top),
+-- Config/Boss4Sphinx2Rig, Config/Boss5Yeti2Rig, Config/Boss10Dragon2Rig.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -100,6 +101,7 @@ local Dog = Env.Require("ReplicatedStorage.Shared.Config.Boss1Dog2Rig")
 local Brute = Env.Require("ReplicatedStorage.Shared.Config.Boss2Brute2Rig")
 local King = Env.Require("ReplicatedStorage.Shared.Config.Boss3RatKing2Rig")
 local Sphinx = Env.Require("ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig")
+local Yeti = Env.Require("ReplicatedStorage.Shared.Config.Boss5Yeti2Rig")
 local Dragon = Env.Require("ReplicatedStorage.Shared.Config.Boss10Dragon2Rig")
 local rooms = {
 	{ "без места", nil },
@@ -107,6 +109,7 @@ local rooms = {
 	{ "место Барахольщика", Brute.Room.Max - Brute.Room.Min },
 	{ "место короля", King.Room.Max - King.Room.Min },
 	{ "место Сфинкса", Sphinx.Room.Max - Sphinx.Room.Min },
+	{ "место Йети", Yeti.Room.Max - Yeti.Room.Min },
 	{ "место Дракона", Dragon.Room.Max - Dragon.Room.Min },
 }
 local fits = table.clone(cases)
@@ -114,6 +117,7 @@ table.insert(fits, { "пёс", restOf(Dog) })
 table.insert(fits, { "Барахольщик", restOf(Brute) })
 table.insert(fits, { "король", restOf(King) })
 table.insert(fits, { "Сфинкс", restOf(Sphinx) })
+table.insert(fits, { "Йети", restOf(Yeti) })
 table.insert(fits, { "Дракон", restOf(Dragon) })
 for _, case in fits do
 	local name, rest = case[1], case[2]
@@ -182,7 +186,12 @@ check(
 	("высокий с рюкзаком: макушка ровно %.2f"):format(slim * 16)
 )
 for name, rig in
-	{ ["Барахольщик"] = Brute, ["Крысиный король"] = King, ["Сфинкс"] = Sphinx }
+	{
+		["Барахольщик"] = Brute,
+		["Крысиный король"] = King,
+		["Сфинкс"] = Sphinx,
+		["Йети"] = Yeti,
+	}
 do
 	local rest, room = restOf(rig), rig.Room.Max - rig.Room.Min
 	local k = Rules.Fit(rest, room, rig.Crown, rig.Top)

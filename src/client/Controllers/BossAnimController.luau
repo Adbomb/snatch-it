@@ -8,9 +8,10 @@
 -- скользят; большой босс считается дальше (NEAR_BIG). Этап C: кости перепонок (skinned mesh) сидят на частях своих
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
 -- Босс с новым телом (rig.Roof, D142 п. 12) на крыше живёт сам: состояние, дело и «Z z z» — из Shared/RoofBossLife.
--- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15). Огонь нового Дракона (rig.Glow, D142 п. 18) —
--- свечение груди, горла и пасти по каналу glow клипа, силу карт пишет World/BossGlow.
--- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss3RatKing2Rig, Config/Boss4SphinxRig, Config/Boss4Sphinx2Rig, Config/Boss5YetiRig (линза — rig.Eyes),
+-- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15). Пар из пасти и свет трещин — каналы клипа
+-- (rig.Breath, rig.Glow — новый Йети, D142 п. 18), показывает World/BossBreath. Огонь нового Дракона (rig.Fire) — свечение груди,
+-- горла и пасти по каналу glow клипа, пишет World/BossGlow.
+-- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss3RatKing2Rig, Config/Boss4SphinxRig, Config/Boss4Sphinx2Rig, Config/Boss5YetiRig (линза — rig.Eyes), Config/Boss5Yeti2Rig,
 -- Config/Boss10DragonRig, Config/Boss10Dragon2Rig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
@@ -41,10 +42,12 @@ local Boss3RatKing2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Bos
 local Boss4SphinxRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4SphinxRig"))
 local Boss4Sphinx2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4Sphinx2Rig"))
 local Boss5YetiRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5YetiRig"))
+local Boss5Yeti2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5Yeti2Rig"))
 local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10DragonRig"))
 local Boss10Dragon2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10Dragon2Rig"))
 
 local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
+local BossBreath = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("BossBreath"))
 local BossGlow = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("BossGlow"))
 local RoofBossLamp = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RoofBossLamp"))
 local ServerStorm = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ServerStorm"))
@@ -69,6 +72,9 @@ end
 if BossLooks.IsNew(4) then
 	RIGS[4] = Boss4Sphinx2Rig :: any
 end
+if BossLooks.IsNew(5) then
+	RIGS[5] = Boss5Yeti2Rig :: any
+end
 if BossLooks.IsNew(10) then
 	RIGS[10] = Boss10Dragon2Rig :: any
 end
@@ -91,9 +97,10 @@ type Tracked = {
 	joints: { [string]: Motor6D },
 	turn: Turn?,
 	zzz: BillboardGui?,
-	glow: BossGlow.Glow, -- сила свечения карт: гроза и огонь (rig.Glow)
+	glow: BossGlow.Glow, -- сила свечения карт: гроза и огонь (rig.Fire)
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
+	breath: BossBreath.Breath?, -- пар и свет карт по каналам клипа (rig.Breath, rig.Glow)
 	plan: RoofBossLife.Plan?, -- жизнь на крыше: порядок действий вокруг этого мига (до смены атрибутов)
 	scale: number, -- масштаб сдвигов суставов (босс на крыше уменьшен целиком; у боссов зон — 1)
 	roof: { offset: CFrame, size: Vector3, clock: InView.Clock, lamp: RoofBossLamp.Lamp }?, -- босс на крыше: середина габарита от корня, габарит, лампа грозы
@@ -219,7 +226,7 @@ local function track(model: Model)
 	end
 	local scale = model:GetAttribute("RoofScale") or 1
 	local roof = nil
-	local glow = BossGlow.New(model, rig.Glow)
+	local glow = BossGlow.New(model, rig.Fire)
 	if model.PrimaryPart and CollectionService:HasTag(model, ROOF_TAG) then
 		local box, size = model:GetBoundingBox()
 		local offset = model.PrimaryPart.CFrame:ToObjectSpace(box)
@@ -230,10 +237,12 @@ local function track(model: Model)
 			lamp = RoofBossLamp.New(model, box, size, BossLooks.Id(zone), glow),
 		}
 	end
+	local breath = BossBreath.New(model, rig, scale)
 	tracked[model] = {
 		model = model,
 		rig = rig,
 		joints = joints,
+		breath = breath,
 		turn = if rig.Turn then { yaw = nil, acc = 0, dir = 1, weight = 0 } else nil,
 		zzz = zzzLabel(model, scale),
 		glow = glow,
@@ -332,11 +341,17 @@ local function update(_time: number, dt: number)
 			end
 			if not share then
 				InView.Leave(roof.clock)
+				if entry.breath then
+					entry.breath:Rest()
+				end
 				continue
 			elseif not InView.Due(roof.clock, dt, share) then
 				continue
 			end
 		elseif camera and root and (camera.CFrame.Position - root.Position).Magnitude > MAX_DISTANCE then
+			if entry.breath then
+				entry.breath:Rest()
+			end
 			continue
 		end
 		local near = if entry.rig.Turn then NEAR_BIG else NEAR
@@ -345,6 +360,9 @@ local function update(_time: number, dt: number)
 			turnDir, turnT, turnWeight = turnInput(entry, root, dt) -- и вне кадра: угол копится, шаг не сбивается
 		end
 		if not roof and entry.rig.Clips and camera and root and not visible(camera, root.Position, near) then
+			if entry.breath then
+				entry.breath:Rest()
+			end
 			continue
 		end
 		LifeMeter.Count("Bosses")
@@ -376,8 +394,11 @@ local function update(_time: number, dt: number)
 		if entry.rig.Eyes then
 			applyEyes(entry, model, BossClips.Eyes(entry.rig, input))
 		end
-		if entry.rig.Glow then
-			entry.glow:Fire(BossClips.Glow(entry.rig, input))
+		if entry.breath then
+			entry.breath:Step(input)
+		end
+		if entry.rig.Fire then
+			entry.glow:Fire(BossClips.Fire(entry.rig, input))
 		end
 		local spin = entry.rig.Spin
 		for name, joint in entry.joints do

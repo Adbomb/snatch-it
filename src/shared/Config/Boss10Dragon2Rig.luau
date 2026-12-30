@@ -5,7 +5,7 @@
 -- секунд; HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Show — как они там стоят,
 -- Nod — какую долю жеста головы вверх берёт сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка.
 -- Soft — мягкая кожа: за какие суставы держится меш части (кости, Services/BossService), BoneTurn — поворот костей в покое.
--- Glow — чьё свечение ведёт канал glow клипа: грудь, горло, пасть (Controllers/BossAnimController).
+-- Fire — чьё свечение ведёт канал glow клипа: грудь, горло, пасть (Controllers/BossAnimController).
 -- Body — контур тела сверху (X, Z) для дальности ближнего боя, VolleyOrigin — пасть в миг залпа, от корня модели.
 -- Room — сколько места занимает на крыше музея по телу, лапам и хвосту (раскрытые крылья выходят за край — решение владельца,
 -- D142 п. 17), Wings — докуда крылья в тех же позах, Crown — рост по рогам в стойке: крылья выше (Shared/RoofBossRules).
@@ -208,7 +208,7 @@ return {
 		Club = { "Tail4", "Club" },
 	},
 	BoneTurn = CFrame.new(0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1, 0),
-	Glow = { { "Torso", "Pelvis" }, { "Neck" }, { "Head", "Jaw" } },
+	Fire = { { "Torso", "Pelvis" }, { "Neck" }, { "Head", "Jaw" } },
 	Body = { Vector2.new(14.79, 9.06), Vector2.new(-14.27, 8.52), Vector2.new(-16.54, 8.23), Vector2.new(-18.77, 5.5), Vector2.new(-18.34, 2.15), Vector2.new(-17.56, -2.56), Vector2.new(-12.58, -13.37), Vector2.new(-11.64, -14.72), Vector2.new(-3.85, -23.15), Vector2.new(-1.22, -22.94), Vector2.new(0.26, -22.19), Vector2.new(10.76, -12.66), Vector2.new(11.91, -11.56), Vector2.new(12.85, -10.2), Vector2.new(18.4, 1.84), Vector2.new(18.5, 2.14), Vector2.new(18.52, 2.21), Vector2.new(18.99, 5.98), Vector2.new(17, 8.7) },
 	VolleyOrigin = Vector3.new(-1.2058, 18.9274, 18.1181),
 	Room = { Min = Vector3.new(-21.1758, 0, -32.8974), Max = Vector3.new(20.0991, 45.8438, 23.8011) },

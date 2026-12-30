@@ -30,6 +30,7 @@ local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
 local Boss3RatKing2Rig = require(ReplicatedStorage.Shared.Config.Boss3RatKing2Rig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
+local Boss5Yeti2Rig = require(ReplicatedStorage.Shared.Config.Boss5Yeti2Rig)
 local Boss10Dragon2Rig = require(ReplicatedStorage.Shared.Config.Boss10Dragon2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -4802,7 +4803,7 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Крысиного короля, Сфинкса и Дракона — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Крысиного короля, Сфинкса, Йети и Дракона — загружены настоящие меши (импорт FBX)",
 	function()
 		for id, rig in
 			{
@@ -4812,11 +4813,18 @@ test(
 				[102] = Boss2Brute2Rig,
 				[103] = Boss3RatKing2Rig,
 				[104] = Boss4Sphinx2Rig,
+				[105] = Boss5Yeti2Rig,
 				[110] = Boss10Dragon2Rig,
 			} :: { [number]: any }
 		do
+			if not BossModels[id] then
+				check(
+					id > 100 and not BossLooks.IsNew(id - 100),
+					("вид %d включён, а модель не загружена"):format(id)
+				)
+				continue
+			end
 			local parts = 0
-			check(BossModels[id] ~= nil, ("вид %d не загружен: нет BossModels[%d]"):format(id, id))
 			for _, name in rig.Order do
 				if BossModels[id].meshes[name] then
 					parts += 1
@@ -9928,9 +9936,23 @@ local function newBossOnRoof(A: any, zone: number, name: string)
 			)
 			check(
 				joint:GetAttribute("Show") == (if rig.Show then rig.Show[own] else nil)
-					and joint:GetAttribute("Nod") == (if rig.Nod then rig.Nod[own] else nil),
+					and joint:GetAttribute("Nod") == (if rig.Nod then rig.Nod[own] else nil)
+					and joint:GetAttribute("Sway") == (if rig.Sway then rig.Sway[own] else nil),
 				"сустав " .. own .. ": поза показа поимки не та"
 			)
+			if rig.Breath and rig.Breath.Part == own then
+				local mouth = part:FindFirstChild("Breath")
+				local pivot = part.CFrame * joint.C1
+				local at = pivot * CFrame.new(rig.Breath.At * (it:GetAttribute("RoofScale") :: number))
+				check(
+					mouth ~= nil and (mouth.WorldPosition - at.Position).Magnitude < 0.05,
+					"точка пара — не в пасти"
+				)
+				check(
+					mouth.WorldCFrame.LookVector:Dot(pivot:VectorToWorldSpace(rig.Breath.Dir.Unit)) > 0.999,
+					"пар идёт не туда"
+				)
+			end
 		end
 		-- рост — по макушке: либо ровно рост крыши, либо упёрся в ширину или глубину места
 		local B, k = Layout.Boss, it:GetAttribute("RoofScale") :: number
@@ -9985,6 +10007,13 @@ test(
 	"D142 п. 17: новый Сфинкс на крыше — своя модель, рост по макушке, место — по телу без крыльев, подошвы на плите; просыпается сам, гроза пса его не трогает",
 	function(A)
 		newBossOnRoof(A, 4, "Сфинкс")
+	end
+)
+
+test(
+	"D142 п. 18: новый Йети на крыше — своя модель, рога в самом высоком движении — по пределу роста, подошвы на плите; точка пара в пасти, доля жеста показа у головы; просыпается сам, гроза пса его не трогает",
+	function(A)
+		newBossOnRoof(A, 5, "Йети")
 	end
 )
 

@@ -5,7 +5,7 @@
 -- проигрывает всё, что делает на крыше: сон, пробуждение, стойку, засыпание, дела и рык победы — только у кого есть бой D139. Крыло — его выпуклая оболочка из
 -- assets/models/<босс>.rig.json (у мягкой кожи — куски меша из solid.json, по долям суставов), часть соседа — повёрнутая коробка: обе не меньше настоящих, поэтому «не касается» — с запасом.
 -- Зазор — по лучшей разделяющей оси из набора направлений: настоящий не меньше. Печатает самый малый зазор каждого клипа.
--- Новый крылатый босс — строка в WINGED. Масштаб и место — как у Services/RoofBossService.
+-- Новый босс — строка в WINGED: крылья или что ещё у него ходит в стороны (у Йети — руки, голова с рогами и ноги). Масштаб и место — как у Services/RoofBossService.
 -- Источники — Shared/RoofBossRules, Shared/RoofSlots, Shared/BossClips, скелеты боссов и монстров, Config/MuseumSet, rig.json.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_wings.luau. Ошибка — код 1.
 
@@ -56,6 +56,27 @@ local WINGED = {
 		},
 	},
 	{ zone = 4, rig = "Boss4Sphinx2Rig", model = "Boss4Sphinx2", wings = { "WingL", "WingR", "WingTipL", "WingTipR" } },
+	{
+		zone = 5,
+		rig = "Boss5Yeti2Rig",
+		model = "Boss5Yeti2",
+		wings = {
+			"Head",
+			"ArmUpperL",
+			"ArmUpperR",
+			"ArmLowerL",
+			"ArmLowerR",
+			"HandL",
+			"HandR",
+			"FingersL",
+			"FingersR",
+			"ThumbL",
+			"ThumbR",
+			"FootL",
+			"FootR",
+			"TailB",
+		},
+	},
 }
 local STEP = 0.1 -- кадры босса, секунд
 local MOMENTS = { 0, 1.7, 3.9 } -- миги покоя соседа

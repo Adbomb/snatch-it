@@ -1,7 +1,8 @@
--- Сила свечения карт босса (EmissiveStrength): своя сила карты × гроза × огонь клипа. Один на модель и единственный, кто её пишет, —
--- лампа крыши (World/RoofBossLamp) и свет огня (rig.Glow, канал glow клипа — Shared/BossClips) друг друга не затирают.
+-- Сила свечения карт босса (EmissiveStrength): своя сила карты × гроза × огонь клипа. Один на модель:
+-- лампа крыши (World/RoofBossLamp) и свет огня (rig.Fire, канал glow клипа — Shared/BossClips) друг друга не затирают. У Йети
+-- свет трещин пишет World/BossBreath (rig.Glow): грозовой силы (BossStorm.Lamp.Glow) у него нет, спорить не с кем.
 --   Storm(k)  — во сколько раз ярче весь босс (в грозу);
---   Fire(v)   — во сколько раз ярче группы скелета rig.Glow: грудь (X), горло (Y), пасть (Z).
+--   Fire(v)   — во сколько раз ярче группы скелета rig.Fire: грудь (X), горло (Y), пасть (Z).
 -- Пишет только при смене больше чем на STEP: не в каждом кадре. Ставит Controllers/BossAnimController. Ни от чего не зависит.
 
 local STEP = 0.04
@@ -10,7 +11,7 @@ export type Glow = { Storm: (self: Glow, k: number) -> (), Fire: (self: Glow, v:
 
 local BossGlow = {}
 
--- groups — части по группам (rig.Glow); nil — у скелета огня нет, действует только гроза.
+-- groups — части по группам (rig.Fire); nil — у скелета огня нет, действует только гроза.
 function BossGlow.New(model: Model, groups: { { string } }?): Glow
 	local groupOf: { [string]: number } = {}
 	for i, names in groups or {} do
