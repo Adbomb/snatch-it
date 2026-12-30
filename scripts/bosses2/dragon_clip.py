@@ -168,7 +168,7 @@ class Clip:
                     elif s < down:
                         k = (s - up) / (down - up)
                         e = settle(k)
-                        turn[i] = (t0 + (t1 - t0) * smooth(k * 1.1) + fold * math.sin(math.pi * min(k * 1.25, 1)) * smooth(k / 0.3), turned[1] + (end[1] - turned[1]) * e, turned[2] + (end[2] - turned[2]) * e)
+                        turn[i] = (t0 + (t1 - t0) * smooth(k * 1.1) + fold * math.sin(math.pi * min(k * 1.25, 1)) * smooth(k / 0.3), turned[1] + (end[1] - turned[1]) * smooth(k), turned[2] + (end[2] - turned[2]) * e)
                         # высота — от нижней точки подошвы: носок в подгибе не чертит по земле
                         pos[i] = self.rig.foot(q, spot + (to - spot) * e, turn[i][0], turn[i][1]) + np.array([0, lift * math.sin(math.pi * k) ** 0.95, 0])
                     elif s < b and abs(end[0]) < 0.5:

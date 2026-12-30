@@ -195,6 +195,11 @@ class Brush:
         """Место у сустава, в покое закрытое соседней деталью: в движении оно открывается, поэтому тень там не темнее least (метка loose — bake)."""
         return self.math("MAXIMUM", ao, self.times(self.node("Attribute", attribute_name="loose").outputs["Fac"], least))
 
+    def raised(self, v, least):
+        """У сустава (метка loose) число v не меньше least; least бывает и ниже нуля."""
+        loose = self.node("Attribute", attribute_name="loose").outputs["Fac"]
+        return self.add(v, self.times(loose, self.math("MAXIMUM", self.add(least, self.times(v, -1.0)), 0.0)))
+
     def facing(self, *d):
         return self.vec("DOT_PRODUCT", self.n, tuple(Vector(d).normalized()))
 
@@ -296,7 +301,7 @@ def hand_red(mat, row, chest, o):
     lit, cut = q.scratches(more=-0.05)
     col = q.mix(q.times(cut, 0.4), col, low)
     col = q.mix(q.times(lit, 0.32), col, light)
-    under = q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4))  # низ не чёрный: ладонь в рыке повёрнута к игроку
+    under = q.lift(q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4)), 0.95)  # низ не чёрный: ладонь в рыке повёрнута к игроку, подмышка на замахе — тоже
     col = q.mix(1.0, col, q.mix(under, "7A3A30", "FFFFFF"), "MULTIPLY")
     col = q.mix(q.inv(q.math("POWER", wide, 1.6)), col, q.mix(1.0, col, "5C1016", "MULTIPLY"))
     col = q.mix(q.times(q.smooth(q.lift(q.ao(1.0), 0.45), 0.6, 0.1), 0.8), col, q.mix(1.0, col, "4A0E16", "MULTIPLY"))
@@ -305,7 +310,7 @@ def hand_red(mat, row, chest, o):
     free = q.smooth(near, 0.76, 0.95)
     (raw, sun), (broad, _) = q.edge(0.034), q.edge(0.09, 4)
     worn = q.add(0.5, q.times(q.smooth(q.noise(4.2, move=21, detail=2.0), 0.38, 0.56), 0.5))
-    line = q.times(free, sun, worn)
+    line = q.times(free, q.lift(sun, 0.6), worn)  # у суставов кромки граней видны и снизу: иначе там гладкое тёмное пятно
     col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), line, 0.5), col, light)
     col = q.mix(q.times(q.smooth(raw, 0.02, 0.055), line, o.get("edge", 0.9)), col, o.get("rim", "FFA686"))
     if o.get("split"):
@@ -321,7 +326,7 @@ def hand_gold(mat, row, chest, o):
     """Золото рисованное, без металла: у корня рыже-коричневое, к острию кремовое; снизу рыжий отсвет; сколы, вмятины, царапины."""
     q = Brush(mat)
     low, shade, main, light, top, rim = row
-    up = q.facing(-0.1, -0.45, 1)
+    up = q.raised(q.facing(-0.1, -0.45, 1), o.get("least", -0.3))  # плита под челюстью смотрит вниз: без этого она чёрная
     wide, near = q.lift(q.ao(0.36), 0.68), q.lift(q.ao(0.07), 0.62)
     tone = q.add(0.4, q.mid(q.noise(1.3, detail=1.0), o.get("spot", 0.3)), q.mid(q.high, o.get("fall", 0.2)), q.mid(q.tip, o.get("run", 0.55)), q.times(up, 0.34), q.times(q.facing(-0.8, -0.5, 0.2), 0.12), q.mid(q.luck, 0.14))
     col = q.ramp(tone, (0.04, low), (0.28, shade), (0.5, main), (0.7, light), (1.0, top))
@@ -337,7 +342,7 @@ def hand_gold(mat, row, chest, o):
         col = q.mix(q.times(dent, 0.7), col, shade)
     col = q.mix(q.times(cut, o.get("cut", 0.42)), col, low)
     col = q.mix(q.times(lit, o.get("cut", 0.42), 0.7), col, top)
-    under = q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4))
+    under = q.lift(q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4)), 0.95)
     col = q.mix(1.0, col, q.mix(under, "9A4A18", "FFFFFF"), "MULTIPLY")
     col = q.mix(q.inv(q.math("POWER", wide, 1.5)), col, q.mix(1.0, col, "8A4416", "MULTIPLY"))
     col = q.mix(q.times(q.smooth(near, 0.72, 0.36), 0.88), col, "1E0B03")
@@ -404,7 +409,7 @@ def hand_web(mat, veins, arms):
 # поправки: run — перепад от корня к концу, fall — верх–низ, chip — сколы, scratch — больше царапин, line и edge — кромка, dirt — потемнение, hot — отсвет огня
 HAND = {"scaleL": {"rim": "FFC4A0", "split": True}, "scaleD": {"rim": "F07A60", "edge": 0.75}, "body": {"rim": "B04030", "edge": 0.5, "hot": 0.3}, "bone": {"rim": "F29A86", "run": 0.1},
         "horn": {"run": 0.75, "chip": 0.35, "cut": 0.35, "scratch": -0.06, "dirt": 0.15, "spot": 0.2}, "tooth": {"run": 0.7, "scratch": -0.1, "hot": 0.7, "cut": 0.0}, "rim": {"chip": 0.4, "cut": 0.55, "scratch": 0.02, "run": 0.0, "line": 0.04}, "plate": {"chip": 0.8, "cut": 0.6, "scratch": 0.05, "run": 0.2, "line": 0.045},
-        "plateD": {"chip": 0.6, "cut": 0.55, "scratch": 0.03, "run": 0.2}, "bolt": {"scratch": -0.1, "run": 0.0, "fall": 0.5}, "flare": {"run": 1.0, "cut": 0.0, "dirt": 0.0, "hot": 0.0, "spot": 0.2}}
+        "plateD": {"least": 0.3, "chip": 0.6, "cut": 0.55, "scratch": 0.03, "run": 0.2}, "bolt": {"scratch": -0.1, "run": 0.0, "fall": 0.5}, "flare": {"run": 1.0, "cut": 0.0, "dirt": 0.0, "hot": 0.0, "spot": 0.2}}
 
 
 def after(obj, a):
