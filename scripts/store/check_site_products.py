@@ -161,12 +161,13 @@ try:
     check(code == 1 and total(site) == (7, 133), f"созданный руками не повторён: {total(site)}")
     check(json.load(open(result, encoding="utf-8"))["Omega"] == 999, "его номер взят с сайта")
     check("Omega" in text and "описание" in text, "отличия показаны")
+    blank = lambda text: re.sub(r"\bid = \d+", "id = 0", text)  # настоящие номера уже вписаны
     old = open(store, encoding="utf-8").read()
     code, text = run(site, result, "write")
     new = open(store, encoding="utf-8").read()
     ids = [int(n) for n in re.findall(r"kind = \"\w+\",\s*id = (\d+)", new)]
     check(code == 0 and len(set(ids)) == 20 and 0 not in ids, "номера вписаны: " + text[-200:])
-    check(re.sub(r"\bid = \d+", "id = 0", new) == old, "кроме номеров в Config/Store ничего не изменилось")
+    check(blank(new) == blank(old), "кроме номеров в Config/Store ничего не изменилось")
     check("Live = false" in new, "Live не тронут")
 finally:
     shutil.rmtree(folder, ignore_errors=True)

@@ -97,6 +97,8 @@ do
 	check(not StoreRules.On() and not StoreRules.Visible("Omega"), "Live = false в игре: магазина нет")
 	check(StoreRules.CheckBuy("Omega", {}) ~= nil, "Live = false: купить нельзя")
 	StoreRules.Force = true
+	local omega, vip = Products.Omega.id, Products.VIP.id
+	Products.Omega.id = 0
 	check(StoreRules.On() and not StoreRules.Visible("Omega"), "номер 0 в игре: товара нет")
 	Products.Omega.id = 11
 	Products.VIP.id = 12
@@ -107,10 +109,10 @@ do
 		"ключ по номеру"
 	)
 	check(StoreRules.KeyOf(12) == nil, "номер пропуска — не чек")
-	Products.Omega.id, Products.VIP.id = 0, 0
+	Products.Omega.id, Products.VIP.id = omega, vip
 end
 
--- дальше у всех товаров есть номера — как после создания на сайте
+-- дальше у всех товаров свои номера, не с сайта: проверка от него не зависит
 do
 	local n = 100
 	for _, product in Products do

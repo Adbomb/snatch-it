@@ -246,10 +246,12 @@ function StoreTests.Add(t: any)
 		function(A)
 			StoreRules.Force = true -- как в опубликованной игре с включённым магазином
 			for key, product in StoreRules.Config.Products do
-				if product.id == 0 then
-					check(not StoreRules.Visible(key), "виден " .. key)
-					check(StoreService.Refusal(A, key) ~= nil, "продаётся " .. key)
-				end
+				local id = product.id
+				product.id = 0
+				local visible, refusal = StoreRules.Visible(key), StoreService.Refusal(A, key)
+				product.id = id
+				check(not visible, "виден " .. key)
+				check(refusal ~= nil, "продаётся " .. key)
 			end
 			local answer = StoreService.Handlers.Process({ PlayerId = A.UserId, ProductId = 0, PurchaseId = "z" })
 			check(answer == LATER and #store(A).receipts == 0, "чек с номером 0 принят")
@@ -257,10 +259,13 @@ function StoreTests.Add(t: any)
 			StoreRules.Force = nil
 			settle()
 			A:ClearSent()
-			StoreService.Handlers.Action(A, "Buy", "Omega")
-			if StoreRules.Config.Products.Omega.id == 0 then
-				check(string.find(notices(A), "DevStore", 1, true) ~= nil, "Studio: " .. notices(A))
-			end
+			local omega = StoreRules.Config.Products.Omega
+			local id = omega.id
+			omega.id = 0
+			local ok, err = pcall(StoreService.Handlers.Action, A, "Buy", "Omega")
+			omega.id = id
+			check(ok, tostring(err))
+			check(string.find(notices(A), "DevStore", 1, true) ~= nil, "Studio: " .. notices(A))
 			check(stock(A, "Omega") == 0, "нажатие без чека выдало товар")
 		end
 	)

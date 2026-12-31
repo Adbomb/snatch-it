@@ -1,5 +1,5 @@
--- Магазин за Robux (D143): флаг, номера товаров, состав, числа. Здесь — единственное место с номерами товаров: владелец
--- создаёт товары на сайте и вписывает id сюда (таблица — docs/DONATE_PRODUCTS.md). id = 0 — товара ещё нет: в опубликованной
+-- Магазин за Robux (D143): флаг, номера товаров, состав, числа. Здесь — единственное место с номерами товаров: id — с сайта
+-- Roblox (созданы 2026-12-31, таблица — docs/DONATE_PRODUCTS.md). id = 0 — товара ещё нет: в опубликованной
 -- игре он не виден. robux — цена для сайта; игроку цену показывает клиент из MarketplaceService.
 -- Правила — Shared/StoreRules, вид — Config/UITokensStore, картинки — Config/StoreImages. Ни от чего не зависит.
 
@@ -30,37 +30,37 @@ export type Product = {
 
 local Products: { [string]: Product } = {
 	-- пропуска
-	Strength2 = { kind = "Pass", id = 0, robux = 8, name = "×2 Strength", strength = 2 },
-	Strength4 = { kind = "Pass", id = 0, robux = 24, name = "×4 Strength", strength = 4 },
-	Strength8 = { kind = "Pass", id = 0, robux = 99, name = "×8 Strength", strength = 8 },
-	Strength16 = { kind = "Pass", id = 0, robux = 499, name = "×16 Strength", strength = 16 },
-	Money2 = { kind = "Pass", id = 0, robux = 349, name = "×2 Money", perk = "Money" },
-	FastHatch = { kind = "Pass", id = 0, robux = 149, name = "Fast Hatch", perk = "Hatch" },
-	VIP = { kind = "Pass", id = 0, robux = 199, name = "VIP", perk = "VIP" },
+	Strength2 = { kind = "Pass", id = 2135910691, robux = 8, name = "×2 Strength", strength = 2 },
+	Strength4 = { kind = "Pass", id = 2135824869, robux = 24, name = "×4 Strength", strength = 4 },
+	Strength8 = { kind = "Pass", id = 2135702962, robux = 99, name = "×8 Strength", strength = 8 },
+	Strength16 = { kind = "Pass", id = 2135864902, robux = 499, name = "×16 Strength", strength = 16 },
+	Money2 = { kind = "Pass", id = 2136002486, robux = 349, name = "×2 Money", perk = "Money" },
+	FastHatch = { kind = "Pass", id = 2136044492, robux = 149, name = "Fast Hatch", perk = "Hatch" },
+	VIP = { kind = "Pass", id = 2135372240, robux = 199, name = "VIP", perk = "VIP" },
 	-- Ловибумы
-	Omega = { kind = "Product", id = 0, robux = 99, name = "Omega", lovibums = { Omega = 3 } },
-	Crate = { kind = "Product", id = 0, robux = 79, name = "Big Crate", lovibums = { Turbo = 10, Mega = 10 } },
+	Omega = { kind = "Product", id = 3757030919, robux = 99, name = "Omega", lovibums = { Omega = 3 } },
+	Crate = { kind = "Product", id = 3757031344, robux = 79, name = "Big Crate", lovibums = { Turbo = 10, Mega = 10 } },
 	-- ловушки
-	Bubble = { kind = "Product", id = 0, robux = 59, name = "Bubble Trap", traps = { Bubble = 5 } },
-	Disco = { kind = "Product", id = 0, robux = 59, name = "Disco Trap", traps = { Disco = 5 } },
+	Bubble = { kind = "Product", id = 3757031667, robux = 59, name = "Bubble Trap", traps = { Bubble = 5 } },
+	Disco = { kind = "Product", id = 3757031966, robux = 59, name = "Disco Trap", traps = { Disco = 5 } },
 	-- монеты
-	Handful = { kind = "Product", id = 0, robux = 49, name = "Handful", minutes = 10 },
-	Bag = { kind = "Product", id = 0, robux = 129, name = "Bag", minutes = 30 },
-	Chest = { kind = "Product", id = 0, robux = 299, name = "Chest", minutes = 90 },
-	Boost = { kind = "Product", id = 0, robux = 59, name = "Money Boost", boost = 30 * MINUTE },
+	Handful = { kind = "Product", id = 3757032199, robux = 49, name = "Handful", minutes = 10 },
+	Bag = { kind = "Product", id = 3757032432, robux = 129, name = "Bag", minutes = 30 },
+	Chest = { kind = "Product", id = 3757032676, robux = 299, name = "Chest", minutes = 90 },
+	Boost = { kind = "Product", id = 3757032923, robux = 59, name = "Money Boost", boost = 30 * MINUTE },
 	-- наборы
 	Starter = {
 		kind = "Product",
-		id = 0,
+		id = 3757033182,
 		robux = 99,
 		name = "Starter Pack",
 		parts = { "Bag", "Bubble", "Boost" },
 		once = true,
 	},
-	Party = { kind = "Product", id = 0, robux = 149, name = "Money Party", party = 15 * MINUTE },
+	Party = { kind = "Product", id = 3757033431, robux = 149, name = "Money Party", party = 15 * MINUTE },
 	Weekend1 = {
 		kind = "Product",
-		id = 0,
+		id = 3757033791,
 		robux = 299,
 		name = "Weekend Deal",
 		parts = { "Chest", "Bag" },
@@ -68,7 +68,7 @@ local Products: { [string]: Product } = {
 	},
 	Weekend2 = {
 		kind = "Product",
-		id = 0,
+		id = 3757034093,
 		robux = 149,
 		name = "Weekend Deal",
 		parts = { "Bubble", "Disco", "Bag" },
@@ -76,7 +76,7 @@ local Products: { [string]: Product } = {
 	},
 	Weekend3 = {
 		kind = "Product",
-		id = 0,
+		id = 3757034426,
 		robux = 299,
 		name = "Weekend Deal",
 		parts = { "Party", "Party", "Bag" },
