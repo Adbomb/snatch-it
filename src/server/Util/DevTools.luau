@@ -807,14 +807,17 @@ function DevTools.Init()
 				end
 				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				local action = words[3] or ""
-				if not target or not table.find({ "Fill", "Raid", "Tutorial", "Boss", "Storm" }, action) then
-					return "OwnerTest <userId> Fill | Raid | Tutorial | Boss | Storm"
+				if not target or not table.find({ "Fill", "Raid", "Tutorial", "Boss", "Storm", "Passes" }, action) then
+					return "OwnerTest <userId> Fill | Raid | Tutorial | Boss | Storm | Passes"
 				end
 				if not require(ServerScriptService.Server.Util.OwnerTest).IsOwner(target) then
 					return "не владелец места"
 				end
 				local OwnerTestProfile = require(ServerScriptService.Server.Util.OwnerTestProfile)
 				require(ServerScriptService.Server.Services.OwnerTestService).Handlers.Run(target, action, "Test")
+				if action == "Passes" then
+					return require(ServerScriptService.Server.Services.StoreService).Holdings(target)
+				end
 				local GameTime = require(ReplicatedStorage.Shared.GameTime)
 				local data = DataService.GetData(target)
 				local now = TimeService.Current()

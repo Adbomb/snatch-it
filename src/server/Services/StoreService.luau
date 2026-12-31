@@ -6,12 +6,13 @@
 -- Поздний чек (выходные кончились, перезаход, второй Starter Pack, запас полон) выдаётся всегда — деньги уже заплачены.
 -- Чеки и пропуска работают и при Store.Live = false: включение магазина решает только, что видно и продаётся.
 -- Пропуска — UserOwnsGamePassAsync при входе (с повторами) и после окна покупки: сигнал о покупке клиент может подделать,
--- поэтому владение всегда подтверждает Roblox.
+-- поэтому владение всегда подтверждает Roblox. Создателя места не спрашиваем (D143 п. 16): Roblox считает его владельцем всех
+-- пропусков и без покупки, а он играет как обычный игрок; на тестовом сервере — кнопка «Passes» (TogglePasses).
 -- Регион — PolicyService (с повторами): платные случайные предметы (Omega, Big Crate, а при включённом магазине и Turbo с
 -- Mega за монеты — ShopService.IsRestricted) продаются, только если Roblox ответил, что можно.
 -- Владельцу — StoreChanged (пропуска, запись магазина, регион, счётчики боссов) и StoreBought (что получено).
 -- Зависит от DataService, PerkService, ShopService, DefenseService (запас ловушек в окне защиты), Shared/StoreRules,
--- GuideRules, ThrowRules, Loc, Remotes, Config/GameConfig, Util/Notify, RateLimiter, ReceiptGate, Log.
+-- GuideRules, ThrowRules, Loc, Remotes, Config/GameConfig, Util/Notify, OwnerTest, RateLimiter, ReceiptGate, Log.
 
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -34,6 +35,7 @@ local PerkService = require(Server.Services.PerkService)
 local ShopService = require(Server.Services.ShopService)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
+local OwnerTest = require(Server.Util.OwnerTest)
 local RateLimiter = require(Server.Util.RateLimiter)
 local ReceiptGate = require(Server.Util.ReceiptGate)
 
@@ -160,15 +162,21 @@ local function processReceipt(info: any): Enum.ProductPurchaseDecision
 	return receipt(player, key, info.PurchaseId)
 end
 
+-- Ответ Roblox: есть ли пропуск id у игрока. Тесты подставляют свой (Handlers.SetOwns).
+local function askRoblox(userId: number, id: number): boolean
+	return MarketplaceService:UserOwnsGamePassAsync(userId, id)
+end
+local owns = askRoblox
+
 -- Пропуск key: спросить Roblox, есть ли он у игрока. bought — только что куплен: ответ «нет» — ещё не дошло, спрашиваем
 -- снова, сначала часто (Store.Retry.Bought раз подряд с первой паузой).
 local function checkPass(player: any, key: string, bought: boolean?)
 	local id = Store.Products[key].id
-	if id == 0 then
+	if id == 0 or OwnerTest.IsOwner(player) then
 		return
 	end
 	local owned = untilAnswered(player, "pass " .. key, if bought then Store.Retry.Bought else 1, function()
-		local own = MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
+		local own = owns(player.UserId, id)
 		if bought and not own then
 			error("куплен, а Roblox отвечает «нет»")
 		end
@@ -186,6 +194,17 @@ function StoreService.GivePass(player: any, key: string, bought: boolean?)
 	if bought then
 		Remotes.FireClient(Remotes.Names.StoreBought, player, { key = key, got = {} })
 	end
+end
+
+-- Все пропуска разом: ни одного нет — включить, есть хоть один — выключить (тестовый сервер владельца, «Passes»). Пропуска живут
+-- только в памяти сервера. Возвращает, включены ли теперь.
+function StoreService.TogglePasses(player: any): boolean
+	local on = next(PerkService.Passes(player)) == nil
+	for _, key in Store.Passes do
+		PerkService.SetPass(player, key, on)
+	end
+	StoreService.Sync(player)
+	return on
 end
 
 -- ── Покупка ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -259,15 +278,8 @@ end
 
 -- ── Вход и выход ─────────────────────────────────────────────────────────────────────────────────────────────
 
--- Профиль готов: спросить пропуска и регион — в фоне, вход не ждёт.
-function StoreService.OnPlayerLoaded(player: any)
-	PerkService.OnPlayerLoaded(player)
-	if typeof(player) ~= "Instance" then
-		unchecked[player] = 0
-		random[player] = true -- тестовый игрок: Roblox его не знает, регион и пропуска ставит тест
-		StoreService.Sync(player)
-		return
-	end
+-- Спросить обо всех пропусках игрока, каждый — в фоне.
+local function checkPasses(player: any)
 	unchecked[player] = #Store.Passes
 	StoreService.Sync(player)
 	for _, key in Store.Passes do
@@ -281,6 +293,18 @@ function StoreService.OnPlayerLoaded(player: any)
 			end
 		end)
 	end
+end
+
+-- Профиль готов: спросить пропуска и регион — в фоне, вход не ждёт.
+function StoreService.OnPlayerLoaded(player: any)
+	PerkService.OnPlayerLoaded(player)
+	if typeof(player) ~= "Instance" then
+		unchecked[player] = 0
+		random[player] = true -- тестовый игрок: Roblox его не знает, регион и пропуска ставит тест
+		StoreService.Sync(player)
+		return
+	end
+	checkPasses(player)
 	task.spawn(function()
 		local info = untilAnswered(player, "policy", 1, function()
 			return PolicyService:GetPolicyInfoForPlayerAsync(player)
@@ -329,7 +353,7 @@ end
 -- ── Только Studio ────────────────────────────────────────────────────────────────────────────────────────────
 
 -- Что у игрока сейчас: по этой строке видно, что именно изменила покупка.
-local function holdings(player: any): string
+function StoreService.Holdings(player: any): string
 	local function list(map: any): string
 		local rows = {}
 		for name, n in map do
@@ -359,10 +383,10 @@ function StoreService.Dev(player: any, key: string): string
 	local product = Store.Products[key]
 	if product.kind == "Pass" then
 		StoreService.GivePass(player, key, true)
-		return ("pass %s | %s"):format(key, holdings(player))
+		return ("pass %s | %s"):format(key, StoreService.Holdings(player))
 	end
 	local decision = receipt(player, key, "dev-" .. HttpService:GenerateGUID(false))
-	return ("receipt %s: %s | %s"):format(key, decision.Name, holdings(player))
+	return ("receipt %s: %s | %s"):format(key, decision.Name, StoreService.Holdings(player))
 end
 
 -- Для серверных тестов.
@@ -372,6 +396,10 @@ StoreService.Handlers = {
 	Process = processReceipt,
 	SetRandom = function(player: any, allowed: boolean?)
 		random[player] = allowed
+	end,
+	CheckPasses = checkPasses,
+	SetOwns = function(answer: ((userId: number, id: number) -> boolean)?)
+		owns = answer or askRoblox
 	end,
 }
 

@@ -3,7 +3,7 @@
 -- Bubble и Disco (поймала, не поймала, хозяин вышел ночью, предел устройств). Чеки поддельные — через тот же код, что и
 -- настоящие (StoreService.Handlers.Receipt); профили — в памяти. Названия начинаются с «D143».
 -- Список тестов и помощники — ServerTests: Add(t) вызывает он. Зависит от StoreService, PerkService, ShopService,
--- DefenseService, PvpService, IncomeService, GymService, DataService, Shared/StoreRules.
+-- DefenseService, PvpService, IncomeService, GymService, DataService, OwnerTestService, Util/OwnerTest, Shared/StoreRules.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,8 +26,10 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local PerkService = require(Server.Services.PerkService)
 local PvpService = require(Server.Services.PvpService)
 local ShopService = require(Server.Services.ShopService)
+local OwnerTestService = require(Server.Services.OwnerTestService) :: any
 local StoreService = require(Server.Services.StoreService)
 local TimeService = require(Server.Services.TimeService)
+local OwnerTest = require(Server.Util.OwnerTest) :: any
 local Standing = require(Server.Util.Standing)
 
 local GRANTED = Enum.ProductPurchaseDecision.PurchaseGranted
@@ -323,6 +325,66 @@ function StoreTests.Add(t: any)
 				result.training and math.abs(result.training - want) < 1e-6,
 				("приземление: %s, ждали %.2f"):format(tostring(result.training), want)
 			)
+		end
+	)
+
+	test(
+		"создатель места — обычный игрок: Roblox отвечает «есть», а действует только «Passes» тестового сервера; у другого купленное работает",
+		function(A, B)
+			local isOwner = OwnerTest.IsOwner
+			local run = OwnerTestService.Handlers.Run
+			local asked = {}
+			local function state(player: any): string
+				return ("x%d x%d x%.1f %s"):format(
+					PerkService.Strength(player),
+					PerkService.Money(player),
+					PerkService.Hatch(player),
+					tostring(player:GetAttribute("VIP"))
+				)
+			end
+			local plain, all = "x1 x1 x1.0 nil", "x16 x2 x0.5 true"
+			local ok, err = pcall(function()
+				OwnerTest.IsOwner = function(player: any): boolean
+					return player == A
+				end
+				StoreService.Handlers.SetOwns(function(userId: number): boolean
+					asked[userId] = true
+					return true -- так Roblox и отвечает создателю
+				end)
+				StoreService.Handlers.CheckPasses(A)
+				StoreService.Handlers.CheckPasses(B)
+				settle()
+				check(state(A) == plain and not asked[A.UserId], "создатель: " .. state(A))
+				check(
+					state(B) == all and asked[B.UserId],
+					"другой игрок с пропусками: " .. state(B)
+				)
+				check(
+					StoreService.Refusal(A, "Strength2") == nil,
+					"создателю не виден первый пропуск"
+				)
+
+				local pause = GameConfig.OwnerTest.CommandCooldown + 0.1
+				local function press(player: any, kind: string)
+					run(player, "Passes", kind :: any)
+					task.wait(pause)
+				end
+				press(A, "Normal")
+				press(A, "Off")
+				check(
+					state(A) == plain,
+					"«Passes» сработал не на тестовом сервере: " .. state(A)
+				)
+				press(B, "Test")
+				check(state(B) == all, "«Passes» послушался чужого: " .. state(B))
+				press(A, "Test")
+				check(state(A) == all, "тестовый сервер, «Passes»: " .. state(A))
+				press(A, "Test")
+				check(state(A) == plain, "«Passes» второй раз: " .. state(A))
+			end)
+			OwnerTest.IsOwner = isOwner
+			StoreService.Handlers.SetOwns(nil)
+			check(ok, tostring(err))
 		end
 	)
 

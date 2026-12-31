@@ -492,7 +492,7 @@ UITokens.ToCannon = {
 -- закрывается: дальше смотрят на мир. На телефоне 667 × 375 (масштаб 0.85) кнопка — 100 × 41 px, панель — 432 × 150 px:
 -- между кнопками Roblox и «To Cannon», левее «Удара» (scripts/lune/check_hud.luau).
 UITokens.OwnerTest = {
-	Button = Vector2.new(118, 48), -- px при масштабе 1 (масштаб HUD); 11 кнопок — 3 ряда по 4 (D139, D140)
+	Button = Vector2.new(118, 48), -- px при масштабе 1 (масштаб HUD); 12 кнопок — 3 ряда по 4
 	Text = 16,
 	Gap = 6,
 	Pad = 10,
@@ -511,6 +511,8 @@ UITokens.OwnerTest = {
 			{ id = "Tutorial", text = "Tutorial", theme = "yellow", close = true },
 			{ id = "Boss", text = "Boss", theme = "red", close = true }, -- следующий бросок в зоны 1–4 встречает пса (D139)
 			{ id = "Storm", text = "Storm", theme = "blue", close = true }, -- гроза на весь сервер без боя (D140)
+			-- все пропуска магазина вкл./выкл. (D143 п. 16); raw — без перевода: «Passes» в магазине по-русски «Навсегда»
+			{ id = "Passes", text = "Passes", theme = "purple", raw = true },
 			{ id = "Exit", text = "Exit", theme = "gray" },
 		},
 	},

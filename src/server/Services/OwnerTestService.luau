@@ -19,13 +19,15 @@
 --   Boss — следующий бросок владельца, упавший в зоны 1–4, встречает Junkyard Dog (D139): просьба ThrowService.NextBoss.
 --     Дальность, зона, рекорд и счётчик босса — настоящие; упал дальше — просьба ждёт. На шагах обучения 1–3 — отказ.
 --   Storm — гроза на весь сервер без боя (Services/StormService, D140): посмотреть её и послушать. Профиль не трогает.
--- Fill, Tutorial и Boss пишут в профиль, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все требуют профиль в
+--   Passes — все 7 пропусков магазина включить или выключить (D143 п. 16): сам создатель места — обычный игрок, бесплатные
+--     пропуска Roblox у него не действуют (Services/StoreService).
+-- Fill, Tutorial и Boss пишут в профиль, сила от Passes туда попадёт, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все требуют профиль в
 -- памяти (OwnerTestProfile.Is): с настоящим — отказ. Пока одно из них идёт, другие ждут (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
 -- клиент показывает кнопку (сам атрибут прав не даёт).
 -- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/DevRoof, BattleService, BossLootService,
--- BossService, DataService, MoveGuard, NeighborService, StormService, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
+-- BossService, DataService, MoveGuard, NeighborService, StoreService, StormService, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
 -- Shared/Remotes, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
@@ -44,6 +46,7 @@ local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local MoveGuard = require(Server.Services.MoveGuard)
 local NeighborService = require(Server.Services.NeighborService)
+local StoreService = require(Server.Services.StoreService)
 local StormService = require(Server.Services.StormService)
 local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
@@ -302,6 +305,18 @@ local function nextBoss(player: Player)
 	Notify.Send(player, "Босс ждёт: бросьте в зоны 1–4", "Go")
 end
 
+-- «Passes»: все пропуска магазина (D143 п. 16).
+local function togglePasses(player: Player)
+	local on = StoreService.TogglePasses(player)
+	Notify.Send(
+		player,
+		if on
+			then "Пропуска включены: сила ×16, деньги ×2, быстрое вылупление, VIP"
+			else "Пропуска выключены: вы обычный игрок",
+		if on then "Go" else "Info"
+	)
+end
+
 -- Действие владельца на сервере вида kind; zone — номер босса для Fight (/fight N, уже проверен). Чужой игрок,
 -- неизвестное действие, слишком частое или не для этого вида сервера — ничего не происходит.
 local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: number?)
@@ -340,6 +355,8 @@ local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: n
 		withProfile(player, tutorial)
 	elseif action == "Boss" then
 		withProfile(player, nextBoss)
+	elseif action == "Passes" then
+		withProfile(player, togglePasses)
 	elseif action == "Storm" then
 		local on = StormService.Start(nil)
 		Notify.Send(
