@@ -1626,6 +1626,22 @@ do
 			"столбец босса: " .. name .. " не заходит на морду"
 		)
 	end
+	-- подложка столбца (D142 п. 19): растворяющийся край кончается у морды, а внутрь её рамки заходит не дальше своей
+	-- прозрачной половины (там темнее меньше чем на пятую часть подложки)
+	for _, ratio in { 16 / 9, 1669 / 673, 667 / 375 } do
+		local width = TT.Design * ratio
+		local right = B.X + B.HeaderWide / 2 + B.Shade.Side / width
+		check(
+			(right - 0.33) * width <= B.Shade.Edge / 2,
+			("подложка столбца босса заходит на морду: %.3f ширины"):format(
+				right
+			)
+		)
+	end
+	check(
+		B.Shade.Edge < B.Shade.Up + HH.Kicker / 2 + B.OneIn - B.Kicker,
+		"подложка столбца босса: края не смыкаются"
+	)
 	for _, height in { 1080, 673, 540, 390, 375, 320 } do
 		local unit = math.max(TT.MinUnit, height / TT.Design)
 		local shift = math.max(0, math.round(bar + (TT.TopMargin - TT.TopEdge) * unit))

@@ -175,6 +175,8 @@ return {
 	Room = { Min = Vector3.new(-8.6641, 0, -12.3212), Max = Vector3.new(7.2302, 20.0048, 8.4721) },
 	Crown = 15.535,
 	Top = 20.005,
+	-- «Z z z» — от середины головы, в осях тела (стадов модели): над короной, со стороны, где посоха нет
+	Zzz = Vector3.new(2, 3.5, 1),
 	-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)
 	Idle = { Every = 9, Spread = 2, Clips = { "idle_sniff", "idle_crown", "idle_tap", "idle_cape" } },
 	-- дела босса, живущего на крыше музея (Shared/RoofBossLife): клип и сколько секунд; Room — и по ним, низ — подошвы;

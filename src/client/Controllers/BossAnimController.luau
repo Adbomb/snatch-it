@@ -85,7 +85,8 @@ local MAX_DISTANCE = 220 -- босс биома дальше — анимаци�
 local NEAR, MARGIN = 40, 0.25
 local NEAR_BIG = 80 -- у босса с шагом на месте (rig.Turn — дракон, ~30 стадов от центра до кончика хвоста)
 local ROOF_NEAR = MuseumSet.See.RoofBoss -- то же для босса на крыше: обычный и большой
--- «Z z z»: выше головы (стадов), размах вбок и вверх, видно с (стадов) — всё умножается на масштаб босса на крыше
+-- «Z z z»: выше головы (стадов), размах вбок и вверх, видно с (стадов) — всё умножается на масштаб босса на крыше;
+-- своё место босса — rig.Zzz (у Короля — к короне, от посоха, D142 п. 19)
 local ZZZ = { Lift = 4.5, Side = 0.6, Rise = 2, Far = 90, Size = UDim2.fromOffset(90, 60) }
 local TURN_MIN = 4 -- °/с: медленнее — модель стоит, шага нет
 local TURN_FADE = 0.25 -- с: шаг на месте набирает силу и гаснет (своё — rig.Blend.Turn)
@@ -418,8 +419,16 @@ local function update(_time: number, dt: number)
 			zzz.Enabled = not storm and state == "Sleep" and clock >= (model:GetAttribute("ShowAt") or 0)
 			if zzz.Enabled then
 				local phase = clock % 2.4 / 2.4
-				zzz.StudsOffsetWorldSpace = Vector3.new(ZZZ.Side * math.sin(phase * 6), ZZZ.Lift + ZZZ.Rise * phase, 0)
-					* entry.scale
+				local drift = Vector3.new(ZZZ.Side * math.sin(phase * 6), ZZZ.Rise * phase, 0)
+				local own = entry.rig.Zzz
+				-- сдвиг считается в осях головы: у босса со своим местом (rig.Zzz) — в осях тела, как бы голова ни висела
+				zzz.StudsOffsetWorldSpace = (
+					if own
+						then (zzz.Adornee :: BasePart).CFrame:VectorToObjectSpace(
+							model:GetPivot():VectorToWorldSpace(own + drift)
+						)
+						else Vector3.yAxis * ZZZ.Lift + drift
+				) * entry.scale
 				local label = zzz:FindFirstChild("Text") :: TextLabel
 				label.TextTransparency = phase ^ 2
 			end

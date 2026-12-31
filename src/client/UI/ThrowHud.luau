@@ -92,6 +92,7 @@ local clock = 0
 local later: { { at: number, fn: () -> () } } = {}
 local bannerMoved = false -- надпись «SOMETHING ELSE…» стоит по-своему (бой D139)
 local side = false -- подписи босса столбцом сбоку (BossSide, D138)
+local shade: ImageLabel -- мягкая тёмная подложка под этим столбцом (D142 п. 19)
 local details = true -- подписи карточки не спрятаны (CardDetails)
 
 local function new(class: string, props: { [string]: any }, parent: Instance?): any
@@ -504,6 +505,18 @@ function ThrowHud.Init(parent: Instance)
 		pill.frame.LayoutOrder = i
 		table.insert(pills, pill)
 	end
+	shade = new("ImageLabel", {
+		Name = "Shade",
+		BackgroundTransparency = 1,
+		Image = FightFx.Textures.Glow, -- мягкое пятно, растянутое по середине: края сходят на нет
+		ImageColor3 = T.BossSide.Shade.Color,
+		ImageTransparency = 1,
+		ScaleType = Enum.ScaleType.Slice,
+		SliceCenter = T.BossSide.Shade.Slice,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Visible = false,
+		ZIndex = 0, -- под всеми надписями
+	}, gui)
 	banner = text(gui, "Banner", T.Banner.Size)
 	banner.Text = T.Banner.Text
 	banner.Visible = false
@@ -1213,8 +1226,34 @@ function ThrowHud.FightFade(alpha: number, grow: number)
 	end
 end
 
+-- Подложка под столбцом подписей босса: по самой широкой строке, от «ZONE BOSS» до нижней видимой; проявляется за Fade с.
+local function placeShade(dt: number)
+	local on = side and card.Visible and header.Visible
+	shade.Visible = on
+	if not on then
+		shade.ImageTransparency = 1
+		return
+	end
+	local S = T.BossSide.Shade
+	local top = fromTop(T.BossSide.Kicker) - px(S.Up)
+	local last = if income.Visible
+		then income.AbsolutePosition.Y - gui.AbsolutePosition.Y + income.AbsoluteSize.Y
+		else fromTop(T.BossSide.OneIn) + oneIn.TextSize / 2
+	local wide = 0
+	for _, label in { kicker, header, oneIn, income } do
+		if label.Visible then
+			wide = math.max(wide, label.TextBounds.X)
+		end
+	end
+	shade.SliceScale = px(S.Edge) / S.Slice.Min.X
+	shade.Position = UDim2.new(T.BossSide.X, 0, 0, top)
+	shade.Size = UDim2.fromOffset(wide + 2 * px(S.Side), last + px(S.Down) - top)
+	shade.ImageTransparency = math.max(1 - S.Alpha, shade.ImageTransparency - S.Alpha * dt / S.Fade)
+end
+
 -- Каждый кадр: появления, лучи, вспышка, затемнение.
 function ThrowHud.Update(dt: number)
+	placeShade(dt)
 	clock += dt
 	local i = 1
 	while i <= #later do
