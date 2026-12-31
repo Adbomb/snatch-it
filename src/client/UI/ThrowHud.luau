@@ -515,8 +515,8 @@ function ThrowHud.Init(parent: Instance)
 		SliceCenter = T.BossSide.Shade.Slice,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Visible = false,
-		ZIndex = 0, -- под всеми надписями
-	}, gui)
+		ZIndex = 9, -- над лучами (8), под «1 of N» (10); остальные надписи — в card, она выше всего reveal
+	}, reveal)
 	banner = text(gui, "Banner", T.Banner.Size)
 	banner.Text = T.Banner.Text
 	banner.Visible = false
