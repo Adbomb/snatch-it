@@ -88,7 +88,10 @@ do
 	end
 	check(passes == 7 and products == 13, "7 пропусков и 13 обычных товаров")
 	check(#Store.Passes == 7, "список пропусков — 7")
-	check(Store.Live == false, "Store.Live = false: включает владелец")
+	check(
+		Store.Live == true,
+		"Store.Live = true: владелец включил магазин 2026-12-31 (D143 п. 16)"
+	)
 end
 
 print("· что видно")

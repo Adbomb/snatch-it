@@ -85,9 +85,9 @@ local Products: { [string]: Product } = {
 }
 
 return {
-	-- false — в опубликованной игре магазин прежний (Controllers/ShopController): ни Omega, ни новых ловушек, ни плитки
-	-- справа. В Studio видно всё. Включает владелец
-	Live = false,
+	-- true — магазин включён (владелец, 2026-12-31, D143 п. 16). false — в опубликованной игре магазин прежний
+	-- (Controllers/ShopController): ни Omega, ни новых ловушек, ни плитки справа; в Studio видно всё
+	Live = true,
 
 	Products = Products,
 	-- ступени силы по порядку покупки

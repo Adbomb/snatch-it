@@ -168,7 +168,7 @@ try:
     ids = [int(n) for n in re.findall(r"kind = \"\w+\",\s*id = (\d+)", new)]
     check(code == 0 and len(set(ids)) == 20 and 0 not in ids, "номера вписаны: " + text[-200:])
     check(blank(new) == blank(old), "кроме номеров в Config/Store ничего не изменилось")
-    check("Live = false" in new, "Live не тронут")
+    check(re.findall(r"\bLive = \w+", new) == re.findall(r"\bLive = \w+", old), "Live не тронут")
 finally:
     shutil.rmtree(folder, ignore_errors=True)
 
