@@ -1,8 +1,8 @@
 """Клип Крысиного короля (D142 п. 14): ключевые позы → живой кадр. Числа самих движений — в ratking_moves.py.
 
 Устроено как brute_clip.py. Ключ — целая поза (King.pose), но части тела приходят к ней не разом: таз раньше груди, голова и кисти позже
-(WAVE) — движение идёт волной. Между ключами — плавно; таз, грудь и голова проходят через пружину: проскок и успокоение. Нос, усы и уши —
-без пружины: у крысы они быстрые. Поверх — слои: дыхание, моргание, отдача удара. Стопы стоят намертво и переставляются шагами с перекатом.
+(WAVE) — движение идёт волной. Между ключами — плавно; таз, грудь и голова проходят через пружину: проскок и успокоение. Нос с усами и уши —
+без пружины. Поверх — слои: дыхание, моргание, отдача удара. Стопы стоят намертво и переставляются шагами с перекатом.
 Посох: plant — стоит низом на месте, лапа ходит вокруг него; вне plant — летит с кистью. Висящее считает ratking_body.hang. Кадры — 60 к/с.
 Зависит от: ratking_body.py, beast.py (пружины — только чтение), numpy, scipy.
 """
@@ -54,7 +54,7 @@ class Clip:
         self.first, self.last = first, last if last is not None else first
         self.wave, self.soft = wave, soft
         self.rows = {ch: [] for ch in CHANNELS}
-        self.steps, self.pins, self.canes, self.adds, self.blinks, self.knocks, self.after, self.knees, self.tips = {t: [] for t in SIDES}, [], [], [], [], [], [], None, {t: [] for t in SIDES}
+        self.steps, self.pins, self.canes, self.adds, self.blinks, self.knocks, self.after, self.knees, self.tips, self.sniffs = {t: [] for t in SIDES}, [], [], [], [], [], [], None, {t: [] for t in SIDES}, []
         self.shift = np.zeros(3)  # на сколько тело проехало за секунду (шаг)
         self.key(0.0, first)
         if not loop:

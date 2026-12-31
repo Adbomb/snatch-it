@@ -303,7 +303,7 @@ local BossAnim = Env.Require("ReplicatedStorage.Shared.BossAnim")
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local Battle = Env.Require(Config .. "Battle")
 local tl = Battle.Timeline
-local LIDS = { Eyelids = true, Nose = true, EarL = true, EarR = true } -- веки, нос с усами и уши дёргаются быстро, так и надо
+local LIDS = { Eyelids = true, EarL = true, EarR = true } -- веки и уши дёргаются быстро, так и надо
 local function gap(a, b): (number, number, string)
 	local deg, pos, who = 0, 0, ""
 	for _, name in rig.Order do
@@ -595,6 +595,69 @@ do
 		)
 	end
 	print(("  стыки: до %.2f° и %.3f ст."):format(worst, worstPos))
+end
+
+print("· нос и челюсть")
+-- Своя норма (владелец 2026-12-31, D142 п. 19): нос поднимается мягкими вдохами, а не дрожит. Не быстрее 2° за кадр при
+-- 30 к/с, ниже покоя и вбок не ходит, разворачивается не чаще раза в 0,13 с, челюсть — раза в 0,15 с (кроме самих ударов).
+do
+	local FAST, REST, SIDE = 2, 0.25, 0.25
+	local TURN = { Nose = 0.13, Jaw = 0.15 }
+	local DEEP = { Nose = 0.3, Jaw = 0.8 } -- мельче — не разворот
+	-- секунды, где дорожка разворачивается
+	local function turns(row: { number }, least: number): { number }
+		local out, top, way = {}, 1, 0
+		for i, v in row do
+			if way == 0 then
+				if math.abs(v - row[1]) > least then
+					way, top = (if v > row[1] then 1 else -1), i
+				end
+			elseif (v - row[top]) * way > 0 then
+				top = i
+			elseif math.abs(v - row[top]) > least then
+				table.insert(out, (top - 1) / 60)
+				top, way = i, -way
+			end
+		end
+		return out
+	end
+	local fastest, up = 0, 0
+	for _, name in rig.Clips.Names do
+		local clip = BossClips.Get(rig, name)
+		local rows: { [string]: { number } } = { Nose = {}, Jaw = {} }
+		local low, side, fast, before = 0, 0, 0, {}
+		for i = 0, math.floor(clip.duration * (if clip.loop then 2 else 1) * 60) do
+			local pose = BossClips.At(rig, clip, if clip.loop then i / 60 % clip.duration else i / 60)
+			local x, y, z = pose.Nose:ToEulerAnglesXYZ()
+			table.insert(rows.Nose, math.deg(x))
+			table.insert(rows.Jaw, math.deg((pose.Jaw:ToEulerAnglesXYZ())))
+			low, up = math.max(low, math.deg(x)), math.max(up, -math.deg(x))
+			side = math.max(side, math.abs(math.deg(y)), math.abs(math.deg(z)))
+			fast = if before[2] then math.max(fast, angle(before[2], pose.Nose)) else fast
+			before[2], before[1] = before[1], pose.Nose
+		end
+		fastest = math.max(fastest, fast)
+		check(
+			low < REST and side < SIDE,
+			("%s: нос ниже покоя на %.1f°, вбок %.1f°"):format(name, low, side)
+		)
+		check(fast <= FAST, ("%s: нос %.1f° за кадр при 30 к/с"):format(name, fast))
+		local hit = if clip.lead > 0 then clip.lead + Battle.HitDelay else math.huge
+		for part, row in rows do
+			local last, near = -math.huge, math.huge
+			for _, t in turns(row, DEEP[part]) do
+				if t < hit - 0.2 or t > hit + 0.12 then
+					near, last = math.min(near, t - last), t
+				end
+			end
+			check(
+				near >= TURN[part] - 1e-3,
+				("%s: %s дрожит, развороты через %.2f с"):format(name, part, near)
+			)
+		end
+	end
+	check(up > 3 and up < 4.6, ("нос поднимается на %.1f°, а надо 3–4"):format(up))
+	print(("  нос: до %.1f° вверх, до %.2f° за кадр при 30 к/с"):format(up, fastest))
 end
 
 print("· состояния подряд")

@@ -1,4 +1,5 @@
-"""Движения Крысиного короля (босс 3, D142 п. 14): надменный король — тело ходит важно и медленно, нос, усы, уши и кончик хвоста — быстро.
+"""Движения Крысиного короля (босс 3, D142 п. 14): надменный король — тело ходит важно и медленно, уши и кончик хвоста — быстро, нос — мягкими
+вдохами (владелец 2026-12-31, D142 п. 19).
 
 Клипы: сон, пробуждение, стойка, шаг, укус в броске (bite), удар посохом о землю (swipe), получил удар, победа, поражение, рык, засыпание и
 четыре дела в стойке: принюхался, поправил корону, стукнул посохом (на крыше — ниже), отбросил плащ и огляделся свысока. Смысл ударов и время касания — как у
@@ -26,6 +27,8 @@ LEAD = "начало выпада в игре (AttackAt)"
 SPEED = 10.0  # стадов в секунду — Config/Battle.Bosses[3].Speed
 PERIOD = 62 / FPS  # цикл шага, с: у пса 0,74 — король важнее и тяжелее
 DUTY = 0.58  # доля цикла, когда стопа на земле
+INHALE, RISE = 0.44, 0.17  # один вдох носом, с, и сколько из них нос поднимается
+NOSE = 3.6  # на сколько градусов нос поднимается за полный вдох
 OL, OR = (1.0, 0.0, -0.5), (-1.0, 0.0, -0.5)  # локти — наружу и назад
 FL, FR = (118, 1586, 1184), (-110, 1646, 1184)  # где стоят стопы в стойке (щиколотка)
 CANE = (-236, 1426, 1240)  # где стоит посох в стойке (его низ)
@@ -81,13 +84,36 @@ def breath(c, every=3.2, deep=1.0, shift=0.0):
     return c
 
 
-def sniff(c, a, b, power=1.0, rate=6.0, loop=None):
-    """Нос и усы быстро дёргаются с a до b секунд, челюсть чуть подрагивает вместе с ними."""
-    at = (lambda t: t % loop) if loop else (lambda t: t)
-    k = lambda t: power * bump(at(t), a, b, 0.09, 0.12)
-    c.add("nose", lambda t: (6.5 * k(t) * math.sin(TAU * rate * (at(t) - a)), 3.0 * k(t) * math.sin(TAU * rate / 2 * (at(t) - a)), 0))
-    c.add("jaw", lambda t: 1.6 * k(t) * (1 - math.cos(TAU * rate * (at(t) - a))))
+def sniff(c, at, times=1, power=1.0, loop=None):
+    """Вдохи носом подряд с секунды at (владелец 2026-12-31: мягкие вдохи, а не дрожь): чаще 2,5 в секунду не бывает, между подходами — пауза.
+    Вдох ведут грудь и голова: плечи и грудь поднимаются, голова тянется вперёд, нос с усами вторит — поднялся на NOSE градусов и плавнее лёг в покой.
+    Ниже покоя и вбок нос не ходит, челюсть стоит. Слой — поверх пружин: иначе голова раскачалась бы в такт."""
+    # второй вдох самый глубокий, последний слабее: подряд они не одинаковы
+    deep = [power * (0.85, 1.0, 0.8)[min(i, 2)] if times > 1 else power for i in range(times)]
+    c.sniffs += [(at + i * INHALE, d) for i, d in enumerate(deep)]
+
+    def wave(t, early):
+        out = np.zeros(len(t))
+        for i, x in enumerate(t):
+            x = (x % loop if loop else x) + early
+            out[i] = sum(d * inhale(x - at - n * INHALE) for n, d in enumerate(deep))
+        return out
+
+    def go(v, t):
+        body, head = wave(t, 0.05), wave(t, 0.03)
+        v["chest"][:, 0] += 1.3 * body  # чуть вперёд — за грудью тянется голова
+        v["hip"][:, 1] += 0.05 * body
+        for s in SIDES:
+            v["sh" + s][:, 0] += 0.14 * body
+        v["head"][:, 0] -= 1.5 * head
+        v["nose"][:, 0] -= NOSE * wave(t, 0.0)
+    c.after.append(go)
     return c
+
+
+def inhale(x):
+    """Один вдох по секундам от его начала: 0 → 1 быстрее, 1 → 0 плавнее."""
+    return smooth(x / RISE) if x < RISE else 1 - smooth((x - RISE) / (INHALE - RISE))
 
 
 def flick(c, side, at, deg=30, loop=None):
@@ -134,7 +160,7 @@ def down(rig, pose, spot, pole, yaw, high=0.03):
 
 # ── стойка
 def idle(rig):
-    """Стойка, цикл 6,4 с: стоит, опираясь на посох, медленно переносит вес, смотрит свысока по сторонам; нос и уши дёргаются."""
+    """Стойка, цикл 6,4 с: стоит, опираясь на посох, медленно переносит вес, смотрит свысока по сторонам, принюхивается; уши дёргаются."""
     long, S = 6.4, rig.pose(**STAND)
     c = Clip(rig, "combat_idle", "Стойка", long, S, loop=True)
     a = lambda t, late=0.0, n=1: math.sin(TAU * n * (t - late) / long)
@@ -146,7 +172,7 @@ def idle(rig):
     c.add("haL", lambda t: (0.18 * a(t, 0.8), 0.12 * a(t, 0.5, 2), 0.4 * a(t, 0.7))).add("hrL", lambda t: (4 * a(t, 0.9, 2), 0, 4 * a(t, 0.8)))
     c.add("tail", lambda t: (5 * a(t, 0.6), 9 * a(t, 1.1), 14 * a(t, 1.5)))
     c.add("earL", lambda t: (0, 6 * bump(t % long, 1.3, 2.8, 0.2))).add("earR", lambda t: (0, 6 * bump(t % long, 4.3, 5.7, 0.2)))
-    sniff(sniff(c, 1.7, 2.35, 1.0, 6.0, long), 4.7, 5.2, 0.8, 6.0, long)
+    sniff(sniff(c, 1.55, 3, 1.0, long), 4.6, 2, 0.9, long)
     flick(flick(flick(c, "R", 0.9, 26, long), "L", 3.35, 30, long), "R", 5.75, 22, long)
     whip(whip(c, 2.9, 24, long), 5.3, -20, long)
     lids(c, (1.35, 1.5, 1.0), (3.0, 3.12, 1.0), (4.6, 5.5, 0.3), (5.7, 5.85, 1.0), loop=long)
@@ -169,9 +195,9 @@ def walk(rig):
     c.add("pel", lambda t: (1.2 * math.cos(f(t, 0.05, 2)), -9.0 * math.cos(f(t)), 3.6 * math.sin(f(t, 0.06))))
     c.add("chest", lambda t: (2.2 * math.cos(f(t, 0.12, 2)), 6.5 * math.cos(f(t, 0.05)), -4.2 * math.sin(f(t, 0.11))))
     c.add("head", lambda t: (1.8 * math.cos(f(t, 0.19, 2)), 1.5 * math.cos(f(t, 0.12)), -1.6 * math.sin(f(t, 0.17))))
-    c.add("jaw", lambda t: 1.0 + 1.0 * math.cos(f(t, 0.2, 2))).add("fing", lambda t: 0.06 * math.cos(f(t, 0.15)))
+    c.add("jaw", lambda t: 1.0).add("fing", lambda t: 0.06 * math.cos(f(t, 0.15)))
     c.add("tail", lambda t: (9 * math.sin(f(t, 0.12)), 13 * math.sin(f(t, 0.24)), 17 * math.sin(f(t, 0.36))))
-    c.add("nose", lambda t: (2.5 * math.sin(f(t, 0.1, 4)), 0, 0))
+    c.add("nose", lambda t: (-0.8 * (1 - math.cos(f(t, 0.1))), 0, 0))  # один слабый вдох за два шага
     for s in SIDES:
         c.add("sh" + s, lambda t: -0.12 * math.cos(f(t, 0.16, 2)))
         c.add("ear" + s, lambda t: (5 + 5 * math.cos(f(t, 0.16, 2)), 3 * math.cos(f(t, 0.22, 2))))
@@ -243,7 +269,7 @@ def bite(rig):
     c.step("L", 0.4, 0.71, (118, 1462, 1184), 8, 0.7, 16, -10).step("L", 1.0, 1.34, FL, 10, 0.55, 12).tip("R", 0.5, 1.02, 26, 0.2, 0.3)
     c.plant(-1, 99, CANE, lean((0, (0, 0)), (0.42, (-8, 1)), (0.52, (-9, 1)), (0.74, (11, -3)), (0.95, (10, -3)), (1.3, (0, 0))))
     c.hit(0.71, 0.2, 2.0, 2.6).blink(0.74)
-    return breath(sniff(flick(c, "L", 1.12, 24), 1.0, 1.3, 0.8), 1.4, 0.3)
+    return breath(sniff(flick(c, "L", 1.12, 24), 0.93, 1, 0.8), 1.4, 0.3)
 
 
 def slam(rig):
@@ -317,7 +343,7 @@ def defeat(rig):
     c.step("L", 0.42, 0.78, (124, 1500, 1184), 12, 0.5, 10).step("L", 1.84, 2.16, FL, 10, 0.5, 12).tip("R", 0.5, 1.6, 46, 0.32, 0.4)
     c.plant(-1, 99, CANE, lean((0, (0, 0)), (0.16, (-8, 3)), (0.5, (-5, 2)), (0.86, (-7, -2)), (1.5, (-6, -1)), (2.0, (0, 0))))
     c.hit(0.86, 0.16, 2.5).blink(1.2, 2.05)
-    return breath(sniff(flick(c, "L", 2.12, 26), 2.0, 2.3, 0.8), 1.2, 0.7)
+    return breath(sniff(flick(c, "L", 2.12, 26), 1.93, 1, 0.85), 1.2, 0.7)
 
 
 def roar(rig):
@@ -340,7 +366,7 @@ def roar(rig):
     c.add("head", lambda t: (3 * math.sin(TAU * (t - 0.85) / 0.43) * k(t), 15 * w(t) * k(t), 6 * w(t, 0.1) * k(t))).add("chest", lambda t: (3.5 * math.sin(TAU * (t - 0.9) / 0.43) * k(t), 10 * w(t, 0.07) * k(t), -5 * w(t, 0.12) * k(t)))
     c.add("pel", lambda t: (0, 5 * w(t, 0.0) * k(t), 0)).add("hip", lambda t: (0.45 * w(t, 0.02) * k(t), -0.14 * math.sin(TAU * (t - 0.85) / 0.43) * k(t), 0))
     c.add("haL", lambda t: (0.25 * w(t, 0.2) * k(t), 0.4 * w(t, 0.2) * k(t), 0.4 * w(t, 0.16) * k(t))).add("haR", lambda t: (0.2 * w(t, 0.2) * k(t), -0.35 * w(t, 0.2) * k(t), 0.3 * w(t, 0.14) * k(t)))
-    c.add("fing", lambda t: 0.12 * w(t, 0.1) * k(t)).add("nose", lambda t: (3 * math.sin(TAU * 5 * t) * k(t), 0, 0)).add("tail", lambda t: (8 * w(t, 0.1) * k(t), 14 * w(t, 0.2) * k(t), 20 * w(t, 0.3) * k(t)))
+    c.add("fing", lambda t: 0.12 * w(t, 0.1) * k(t)).add("nose", lambda t: (-3 * k(t), 0, 0)).add("tail", lambda t: (8 * w(t, 0.1) * k(t), 14 * w(t, 0.2) * k(t), 20 * w(t, 0.3) * k(t)))
     c.plant(-1, 0.16, CANE, (0, 0, 0), 0.1, 0.24).plant(2.42, 99, CANE, (0, 0, 0), 0.2)
     c.step("R", 0.2, 0.5, (-140, 1622, 1184), -20, 0.6, 12).step("L", 0.6, 0.9, (142, 1520, 1184), 20, 0.85, 16, -10).step("L", 2.1, 2.38, FL, 10, 0.5, 10).step("R", 2.3, 2.58, FR, -8, 0.45, 10)
     c.hit(0.9, 0.24, 2.5)
@@ -349,7 +375,7 @@ def roar(rig):
 
 # ── сон
 def asleep(rig):
-    """Сон, цикл 7,2 с: на колене, повис на посохе; дышит глубоко, голова кивает, во сне дёргаются нос, ухо и кончик хвоста."""
+    """Сон, цикл 7,2 с: на колене, повис на посохе; дышит глубоко, голова кивает, нос чуть поднимается на вдохе, во сне дёргаются ухо и кончик хвоста."""
     long, Z = 7.2, rig.pose(**SLEEP)
     c = Clip(rig, "sleep_idle", "Сон", long, Z, loop=True)
 
@@ -361,7 +387,7 @@ def asleep(rig):
     c.add("tail", lambda t: (0, 3 * math.sin(TAU * t / long), 5 * math.sin(TAU * (t - 0.8) / long)))
     for s in SIDES:
         c.add("sh" + s, lambda t: 0.3 * air(t, 0.05))
-    sniff(sniff(c, 1.9, 2.5, 0.8, 5.0, long), 4.7, 5.5, 1.0, 5.0, long)
+    c.add("nose", lambda t: (-1.8 * air(t, 0.1), 0, 0))  # один слабый вдох вместе с дыханием
     whip(whip(flick(flick(c, "L", 2.7, 24, long), "R", 5.2, 28, long), 3.2, 20, long), 5.6, -16, long)
     c.plant(-99, 1e6, CANE_Z, lambda t: (-24 + 0.8 * (air(t, 0.1) - air(0, 0.1)), -4 + 0.4 * math.sin(TAU * t / long), 0))
     c.pin("L", -1.0, 1e6, 0.1, 0.1, *rig.held(Z, "L"))
@@ -384,7 +410,7 @@ def wake(rig):
     carry(c, 1.4, 1.93, CANE_Z, CANE, lean((0, (-24, -4)), (0.8, (-24, -4)), (1.2, (-13, -4)), (1.45, (-8, -3)), (1.93, (1, 0)), (2.3, (0, 0))))
     c.pin("L", -1.0, 0.8, 0.1, 0.3, *rig.held(Z, "L")).blink(0.58, 1.95).hit(1.95, 0.1, 1.2)
     c.knees = (0.9, 1.35)
-    return breath(sniff(flick(flick(sniff(c, 0.06, 0.36, 1.0), "L", 0.12, 30), "R", 0.52, 26), 2.0, 2.3, 0.8), 2.4, 0.4)
+    return breath(sniff(flick(flick(sniff(c, 0.06, 1, 0.6), "L", 0.12, 30), "R", 0.52, 26), 1.93, 1, 0.85), 2.4, 0.4)
 
 
 def doze(rig):
@@ -399,24 +425,23 @@ def doze(rig):
     carry(c, 0.04, 0.5, CANE, CANE_Z, lean((0, (0, 0)), (0.25, (3, 0)), (0.52, (-13, -3)), (0.95, (-25, -4)), (1.6, (-24, -4))))
     c.pin("L", 0.95, 99.0, 0.3, 0.1, *rig.held(Z, "L")).hit(0.86, 0.12, 2.0)
     c.knees = (0.4, 0.9)
-    return breath(sniff(c, 1.1, 1.45, 0.7, 5.0), 1.6, 0.4)
+    return breath(sniff(c, 1.08, 1, 0.5), 1.6, 0.4)
 
 
 # ── дела в стойке
 def smell(rig):
-    """Принюхался: подался вперёд, нос и усы дёргаются, голова короткими бросками ловит запах; фыркнул и отвернулся."""
+    """Принюхался: подался вперёд, два вдоха справа, пауза, два вдоха слева; фыркнул и отвернулся."""
     S = rig.pose(**STAND)
     c = Clip(rig, "idle_sniff", "Принюхался", 3.4, S)
     A = of(STAND, torso=(13, 0, 2), move=(4, -22, 30), pel=(-8, 0, -2), neck=(-4, 0, 0), head=(-12, 0, -4), brow=-3, ears=(-6, 2), aL=((256, 1540, 850), OL, (-24, -10, -16)), fing=0.3)
-    c.key(0.5, rig.pose(**A)).key(0.85, rig.pose(**of(A, head=(-16, 4, 14), torso=(14, 1, 6)))).key(1.35, rig.pose(**of(A, head=(-13, 3, 17), torso=(15, 2, 8), move=(8, -24, 32))))
-    c.key(1.62, rig.pose(**of(A, head=(-17, -4, -20), torso=(13, -2, -4), move=(-4, -24, 32)))).key(2.1, rig.pose(**of(A, head=(-12, -3, -23), torso=(15, -3, -6), move=(-6, -26, 34))))
-    c.key(2.38, rig.pose(**of(STAND, torso=(9, 0, 4), move=(4, -10, 26), head=(6, 0, -12), jaw=9, lid=0.3, brow=5, ears=(20, 0))))  # фыркнул
-    c.key(2.72, rig.pose(**of(STAND, torso=(-3, 0, 9), move=(4, 4, 8), head=(-10, 2, -4), lid=0.55, brow=3)))
-    c.add("head", lambda t: (-2.6 * bump(t, 0.9, 1.35, 0.1) * math.sin(TAU * 3.0 * (t - 0.9)) - 2.6 * bump(t, 1.66, 2.1, 0.1) * math.sin(TAU * 3.0 * (t - 1.66)), 0, 0))
-    c.plant(-1, 99, CANE, lean((0, (0, 0)), (0.6, (4, 0)), (2.1, (4, 1)), (2.8, (-1, 0)), (3.3, (0, 0))))
-    sniff(sniff(sniff(c, 0.35, 0.8, 0.8), 0.88, 1.5, 1.2, 6.5), 1.66, 2.25, 1.2, 6.5)
+    c.key(0.48, rig.pose(**of(A, head=(-13, 2, 6)))).key(0.86, rig.pose(**of(A, head=(-15, 4, 14), torso=(14, 1, 6)))).key(1.34, rig.pose(**of(A, head=(-14, 3, 17), torso=(15, 2, 8), move=(8, -24, 32))))
+    c.key(1.72, rig.pose(**of(A, head=(-15, -4, -19), torso=(13, -2, -4), move=(-4, -24, 32)))).key(2.42, rig.pose(**of(A, head=(-13, -3, -23), torso=(15, -3, -6), move=(-6, -26, 34))))
+    c.key(2.68, rig.pose(**of(STAND, torso=(9, 0, 4), move=(4, -10, 26), head=(4, 0, -14), jaw=8, lid=0.3, brow=5, ears=(20, 0))))  # фыркнул
+    c.key(3.0, rig.pose(**of(STAND, torso=(-2, 0, 8), move=(4, 3, 9), head=(-8, 1, -7), lid=0.6, brow=3)))
+    c.plant(-1, 99, CANE, lean((0, (0, 0)), (0.6, (4, 0)), (2.4, (4, 1)), (2.95, (-1, 0)), (3.35, (0, 0))))
+    sniff(sniff(c, 0.5, 2, 1.1), 1.7, 2, 1.1)
     whip(flick(flick(c, "R", 0.7, 24), "L", 1.5, 28), 1.1, 24)
-    return breath(alive(c.blink(1.52, 3.0)), 3.4, 0.6)
+    return breath(alive(c.blink(1.48, 3.05)), 3.4, 0.6)
 
 
 def crown(rig):
@@ -434,7 +459,7 @@ def crown(rig):
     fix = lambda t, late=0.0: math.sin(TAU * 2.3 * (t - 1.3 - late))
     c.add("head", lambda t: (0, 3.4 * fix(t) * k(t), -2.2 * fix(t) * k(t))).add("haL", lambda t: (0.09 * fix(t, 0.02) * k(t), 0.07 * fix(t, 0.1) * k(t), 0.06 * fix(t) * k(t))).add("hrL", lambda t: (0, 6 * fix(t) * k(t), 0))
     c.plant(-1, 99, CANE, lean((0, (0, 0)), (1.0, (-2, 2)), (2.1, (-2, 2)), (2.9, (-3, 0)), (3.6, (0, 0))))
-    sniff(flick(flick(whip(c, 1.5, -24), "R", 1.75, 30), "L", 2.55, 26), 2.75, 3.2, 1.0)
+    sniff(flick(flick(whip(c, 1.5, -24), "R", 1.75, 30), "L", 2.55, 26), 2.72, 2)
     return breath(alive(c.blink(0.9, 2.45)), 3.8, 0.6)
 
 
@@ -455,7 +480,7 @@ def tap(rig, roof=False):
     else:
         c.plant(-1, 0.2, CANE, (0, 0, 0), 0.1, 0.3).plant(0.93, 99, CANE, lean((0.93, (0, 0)), (1.2, (5, -2)), (1.95, (5, -1)), (2.7, (0, 0))), 0.1)
     c.hit(0.94, 0.2, 2.2)
-    sniff(sniff(flick(flick(c, "L", 0.97, 34), "R", 1.0, 30), 1.35, 1.8, 0.9), 2.55, 2.9, 0.7)
+    sniff(flick(flick(c, "L", 0.97, 34), "R", 1.0, 30), 1.36, 2)
     return breath(alive(whip(c, 0.98, 30).blink(0.97, 2.3)), 3.2, 0.6)
 
 
@@ -472,7 +497,7 @@ def toss(rig):
     c.key(2.85, rig.pose(**of(LOOK, torso=(-6, -2, -2), move=(-3, 4, 8), pel=(4, 1, 0), neck=(-2, 0, -4), head=(-14, -3, -26)))).key(3.3, rig.pose(**of(LOOK, torso=(-5, -2, -4), move=(-4, 3, 9), pel=(4, 1, 0), head=(-12, -4, -29), lid=0.45)))
     c.add("robe", lambda t: (16 * bump(t, 0.56, 1.0, 0.16, 0.5), 10 * bump(t, 0.66, 1.15, 0.2, 0.5)))
     c.plant(-1, 99, CANE, lean((0, (0, 0)), (0.42, (2, -2)), (0.76, (-3, 2)), (1.6, (-1, 1)), (2.9, (-1, -1)), (3.9, (0, 0))))
-    sniff(sniff(flick(flick(c, "R", 1.25, 26), "L", 2.5, 28), 1.75, 2.2, 0.9), 3.0, 3.4, 0.9)
+    sniff(sniff(flick(flick(c, "R", 1.25, 26), "L", 2.5, 28), 1.6, 2), 2.9, 2, 0.9)
     return breath(alive(whip(whip(c, 0.7, 30), 2.6, -26).blink(1.3, 2.45, 3.7)), 4.2, 0.6)
 
 
@@ -525,7 +550,52 @@ def make(only=(), workers=8):
 
 
 # ── замеры D142 п. 14
-QUICK = ("Eyelids", "FingersL", "Nose", "EarL", "EarR", "Jaw")  # крысиные мелочи: быстрые нарочно
+QUICK = ("Eyelids", "FingersL", "EarL", "EarR")  # крысиные мелочи: быстрые нарочно
+# своя норма носа и челюсти (владелец 2026-12-31): без неё дрожь носа шесть раз в секунду проверка пропустила
+NOSE_FAST = 2.0  # градусов за кадр при 30 к/с
+NOSE_TURN, JAW_TURN = 0.13, 0.15  # секунд между разворотами, не меньше: чаще — уже дрожь
+
+
+def turns(row, least=0.25):
+    """Где дорожка разворачивается: кадры вершин и впадин глубже least градусов."""
+    out, top, way = [], 0, 0
+    for i, v in enumerate(row):
+        if way >= 0 and v > row[top] or way <= 0 and v < row[top]:
+            if way == 0 and abs(v - row[0]) > least:
+                way = 1 if v > row[0] else -1
+            if way:
+                top = i
+        elif way and abs(v - row[top]) > least:
+            out.append(top)
+            top, way = i, -way
+    return out
+
+
+def twitch(js, clip, loop, hits):
+    """Нос и челюсть против своей нормы: список нарушений."""
+    bad = []
+    js = js[:-1] * 2 + js[:1] if loop else js
+    nose = np.array([log(j["Head"][1].T @ j["Nose"][1]) for j in js])
+    jaw = np.array([pitch_of(j["Head"][1].T @ j["Jaw"][1]) for j in js])
+    fast = max(float(np.linalg.norm(b - a)) for a, b in zip(nose, nose[2:]))
+    if fast > NOSE_FAST:
+        bad.append(f"нос {fast:.1f}° за кадр")
+    if nose[:, 0].max() > 0.1 or np.abs(nose[:, 1:]).max() > 0.1:
+        bad.append(f"нос ниже покоя на {nose[:, 0].max():.1f}°, вбок {np.abs(nose[:, 1:]).max():.1f}°")
+    for name, row, least, deep in (("нос", nose[:, 0], NOSE_TURN, 0.25), ("челюсть", jaw, JAW_TURN, 0.8)):
+        at = [i / FPS for i in turns(row, deep)]
+        at = [x for x in at if not any(-0.2 < x - h < 0.12 for h in hits)]
+        near = min((b - a for a, b in zip(at, at[1:])), default=9.0)
+        if near < least - 1e-6:
+            bad.append(f"{name}: между разворотами {near:.2f} с")
+    head = np.array([pitch_of(j["Head"][1]) for j in js])
+    for a, _ in clip.sniffs:  # один вдох — одно движение носа и головы
+        i, k = int(a * FPS), int((a + INHALE) * FPS) + 1
+        for name, row in (("нос", nose[:, 0]), ("голова", head)):
+            n = len(turns(row[i:k]))
+            if n > 2:
+                bad.append(f"{name}: {n} разворотов за вдох в {a:.2f} с")
+    return bad
 
 
 def jerks(mats, most=9.0):
@@ -579,8 +649,9 @@ def check(rig, name, js, note, clip):
             bad[k] = max(far, key=lambda q: q[1])
     deep = min((round(rig.low(j, k), 2), k, round(i / FPS, 2)) for i, j in enumerate(js) for k in rig.order)
     bend = [pitch_of(j["Cape"][1].T @ j[k][1]) for j in js for k in HEM]
-    row = dict(name=name, title=clip.title, long=round((len(js) - 1) / FPS, 2), jerks=bad, slide=slides(rig, js, SPEED if name == "walk" else 0.0), still=still(rig, js, loop), deep=deep, bend=[round(min(bend)), round(max(bend))], seam=note)
-    print(f"KING {name:12s} {row['long']:.2f} с · рывки {bad or 'нет'} · скольжение {row['slide']} · замер {row['still']} с · ниже всего {deep} · сгиб плаща {row['bend']} · стык {note}")
+    nose = twitch(js, clip, loop, hits)
+    row = dict(name=name, title=clip.title, nose=nose, long=round((len(js) - 1) / FPS, 2), jerks=bad, slide=slides(rig, js, SPEED if name == "walk" else 0.0), still=still(rig, js, loop), deep=deep, bend=[round(min(bend)), round(max(bend))], seam=note)
+    print(f"KING {name:12s} {row['long']:.2f} с · рывки {bad or 'нет'} · скольжение {row['slide']} · замер {row['still']} с · ниже всего {deep} · сгиб плаща {row['bend']} · стык {note} · нос и челюсть {nose or 'в норме'}")
     return row
 
 
